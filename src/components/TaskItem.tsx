@@ -45,11 +45,11 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
           </p>
         )}
         {!done && (
-          <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+          <label className="mt-2 flex items-center gap-2 whitespace-nowrap text-xs text-slate-600">
             Assigned to
             <input
               list="assignee-options"
-              className={`${inputClass} w-48 py-1 text-xs`}
+              className={`${inputClass.replace("w-full", "w-48")} py-1 text-xs`}
               placeholder="Nobody yet"
               value={assignee}
               onChange={(e) => setAssignee(e.target.value)}
