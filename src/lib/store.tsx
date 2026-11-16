@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AccessEntry, Account, ClubData, Task } from '../types'
 import { emptyData, sanitizeClubData } from './data'
+import { syncTasks } from './rules'
 import { clearRaw, loadRaw, saveRaw } from './storage'
 import { buildSampleData } from '../data/sampleClub'
 
-/** Applied after every change. (The checklist sync is added here.) */
+/** Applied after every change: keeps the checklist in sync with the accounts and access map. */
 function finalize(d: ClubData): ClubData {
-  return d
+  return syncTasks(d)
 }
 
 function initialData(): ClubData {

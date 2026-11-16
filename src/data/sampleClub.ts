@@ -233,7 +233,7 @@ export const sampleTasks: Task[] = [
   {
     id: 'handover-notes:-:-',
     title: 'Collect handover notes from outgoing officers',
-    category: 'Recovery & admin continuity',
+    category: 'Files & document transfer',
     priority: 'low',
     accountId: '',
     status: 'done',
