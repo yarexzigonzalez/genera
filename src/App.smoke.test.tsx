@@ -18,7 +18,7 @@ function render(path: string, data: ClubData) {
   )
 }
 
-const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/nope']
+const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/nope']
 
 describe('pages render', () => {
   it.each(ROUTES)('%s with demo data', (path) => {
@@ -38,6 +38,14 @@ describe('pages render', () => {
     const html = render('/accounts?flag=ownership', buildSampleData())
     expect(html).toContain('Linktree')
     expect(html).not.toContain('GroupMe')
+  })
+
+  it('report includes inventory, gaps, completed and remaining work', () => {
+    const html = render('/report', buildSampleData())
+    for (const text of ['Account inventory', 'Gaps still flagged', 'Completed and verified tasks', 'Remaining work', 'Print / Save as PDF', 'Westbrook Robotics Club']) {
+      expect(html).toContain(text)
+    }
+    expect(html).toContain('Jordan transferred server ownership')
   })
 
   it('never uses "you are secure" language', () => {

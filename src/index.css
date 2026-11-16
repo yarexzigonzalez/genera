@@ -7,10 +7,31 @@
 }
 
 @media print {
+  @page {
+    margin: 1.5cm;
+  }
   .no-print {
     display: none !important;
   }
   body {
     background: white;
+    font-size: 11pt;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr,
+  li,
+  h2,
+  h3 {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
   }
 }

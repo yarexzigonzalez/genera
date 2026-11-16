@@ -5,10 +5,7 @@ import AccountsPage from './pages/AccountsPage'
 import ChecklistPage from './pages/ChecklistPage'
 import DashboardPage from './pages/DashboardPage'
 import DataPage from './pages/DataPage'
-
-function Placeholder({ title }: { title: string }) {
-  return <h1 className="text-2xl font-bold">{title}</h1>
-}
+import ReportPage from './pages/ReportPage'
 
 export default function App() {
   return (
@@ -18,7 +15,7 @@ export default function App() {
         <Route path="accounts" element={<AccountsPage />} />
         <Route path="accounts/:id" element={<AccountDetailPage />} />
         <Route path="checklist" element={<ChecklistPage />} />
-        <Route path="report" element={<Placeholder title="Report" />} />
+        <Route path="report" element={<ReportPage />} />
         <Route path="data" element={<DataPage />} />
         <Route
           path="*"
