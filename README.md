@@ -86,21 +86,21 @@ src/
 
 Task ids are `rule:accountId:accessEntryId` (with `-` for none), so a task keeps its progress every time the checklist is regenerated.
 
-## Decisions
+## Design notes
 
-Where the spec was ambiguous, I picked the simplest option:
+A few choices we made about how ClubSec behaves:
 
-- **The checklist regenerates automatically** after every change to accounts or access, so there's no "Regenerate" button. Regenerating keeps each task's status, assignee, note, and date. It drops auto tasks whose issue is gone only if they're still to-do. Done tasks and manual tasks always stay.
-- **No duplicate review tasks.** If a former officer already has a "Review and remove…" task, ClubSec doesn't also add a plain "Review {person}'s access" task for them.
-- **Setting a former officer's decision to "Remove access" resolves the flag and the remove task.** The access map then tells you to delete the row once the person is actually removed from the service. ClubSec can't check this.
-- **A blank "Responsible" field counts as a missing or unclear owner** for the flag. The *task* only follows the ownership status, as the spec says.
-- **The "Ownership problems" count** on the dashboard is accounts flagged *Missing/unclear owner* or *Former officer owns*.
-- **The mark-done dialog asks "Who checked it?"** and saves the answer as the task's assignee. "Reopen" sets a task back to to-do, keeps the note, and clears the date.
-- **Deleting an account** removes its access entries and its open auto tasks. Completed tasks stay in the record.
-- **Secret guard:** text like `password: …`, `PIN is …`, or `backup codes = …` is refused in every free-text field. It's a simple pattern check, so it won't catch everything.
-- **Import replaces all data** (after a confirm). It doesn't merge. Unknown fields are dropped, and a "done" task without a verification note is imported as to-do.
-- **Load demo, Reset, Export, and Import** are on a separate **Data** page to keep the header simple. The dashboard's Start here guide also has a demo button.
-- **Club name** was added (Data page) so the dashboard and report have a title.
+- **The checklist stays in sync automatically.** It updates whenever an account or access entry changes, so there's no "Regenerate" button. Each task keeps its status, assignee, note, and date. When an issue gets fixed, its task disappears only if it's still to-do, so completed work always stays on record. Tasks you add yourself are never removed.
+- **No duplicate review tasks.** If a former officer already has a "Review and remove…" task, we don't also add a plain "Review {person}'s access" task for them.
+- **"Remove access" resolves the flag.** Once a former officer's decision is set to "Remove access", their flag and remove task clear. The access map then reminds you to delete the row after they're actually removed from the service, since ClubSec can't check that itself.
+- **A blank "Responsible" field counts as a missing owner** in the account flags.
+- **"Ownership problems"** on the dashboard counts accounts flagged *Missing/unclear owner* or *Former officer owns*.
+- **"Who checked it?"** in the mark-done dialog is saved as the task's assignee. Reopening a task sets it back to to-do, keeps the note, and clears the date.
+- **Deleting an account** removes its access entries and its open tasks. Completed tasks stay in the history.
+- **Secret guard.** Text like `password: …`, `PIN is …`, or `backup codes = …` is refused in every free-text field. It's a simple pattern check, so it won't catch everything.
+- **Import replaces everything** (after a confirmation) rather than merging. Unknown fields are dropped, and a "done" task with no verification note comes in as to-do.
+- **Data tools live on their own page.** Load demo, Reset, Export, and Import are on the **Data** page to keep the header simple. The dashboard's Start here guide also has a demo button.
+- **Club name** is set on the Data page and appears on the dashboard and the report.
 
 ## Limitations
 
@@ -119,4 +119,4 @@ Where the spec was ambiguous, I picked the simplest option:
 - **Flags, task helpers, data validation, storage**: unit tests.
 - **Render smoke tests** (`src/App.smoke.test.tsx`): every route renders with empty and demo data; the "Start here" guide appears when there's no data; dashboard filter links work; the report has all sections; no "you are secure" language.
 
-Clicks, dialogs, and printing aren't covered by automated tests in the repo. They were checked by hand in headless Chrome during development.
+Clicks, dialogs, and printing aren't covered by automated tests yet. We test those by hand in the browser.
