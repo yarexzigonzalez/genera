@@ -44,7 +44,7 @@ function StartHere() {
 
 export default function DashboardPage() {
   const { data } = useStore()
-  const flagsByAccount = data.accounts.map((a) => accountFlags(a, data.accessEntries))
+  const flagsByAccount = data.accounts.map((a) => accountFlags(a, data.accessEntries, data.tasks))
   const ownershipProblems = flagsByAccount.filter((f) => matchesFlagFilter(f, 'ownership')).length
   const incomingUnconfirmed = flagsByAccount.filter((f) => f.includes('incoming_unconfirmed')).length
   const stats = taskStats(data.tasks)

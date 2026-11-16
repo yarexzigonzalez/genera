@@ -28,7 +28,7 @@ export default function AccountDetailPage() {
     )
   }
 
-  const flags = accountFlags(account, data.accessEntries)
+  const flags = accountFlags(account, data.accessEntries, data.tasks)
   const tasks = sortTasks(data.tasks.filter((t) => t.accountId === account.id))
   const fields: Array<[string, string]> = [
     ['Category', account.category],

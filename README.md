@@ -80,9 +80,15 @@ src/
 | Incoming access is unconfirmed | Confirm incoming leader can log in to {service} | Medium |
 | Recovery contact belongs to a former officer or is unknown | Update recovery contact for {service} | High |
 | A former officer's access is set to "keep" or "not decided" | Review and remove {person}'s access to {service} | High |
+| A former officer's access is set to "remove" | Confirm {person} was removed from {service} | High |
 | An access entry hasn't been reviewed | Review {person}'s access to {service} | Medium |
+| Category is Email, Social Media, or Finance/Payments | Confirm who holds 2-step verification for {service} | High |
 | Category is Storage/Files | Confirm shared files/folders for {service} are owned by a club account | Medium |
+| Category is Storage/Files | Move club files out of graduating officers' personal/school accounts | High |
+| Category is Storage/Files | Mark sensitive files (e.g. past applicant notes) and limit who can see them | Medium |
 | Always | Record who checked each task and when; Collect handover notes from outgoing officers | Low |
+
+The 2-step verification and file rules come from survey research with 6 student club officers. It's a small sample, so treat these rules as a starting point.
 
 Task ids are `rule:accountId:accessEntryId` (with `-` for none), so a task keeps its progress every time the checklist is regenerated.
 
@@ -91,8 +97,8 @@ Task ids are `rule:accountId:accessEntryId` (with `-` for none), so a task keeps
 A few choices we made about how ClubSec behaves:
 
 - **The checklist stays in sync automatically.** It updates whenever an account or access entry changes, so there's no "Regenerate" button. Each task keeps its status, assignee, note, and date. When an issue gets fixed, its task disappears only if it's still to-do, so completed work always stays on record. Tasks you add yourself are never removed.
-- **No duplicate review tasks.** If a former officer already has a "Review and remove…" task, we don't also add a plain "Review {person}'s access" task for them.
-- **"Remove access" resolves the flag.** Once a former officer's decision is set to "Remove access", their flag and remove task clear. The access map then reminds you to delete the row after they're actually removed from the service, since ClubSec can't check that itself.
+- **No duplicate review tasks.** Former officers already get a "Review and remove…" or "Confirm … was removed" task, so we don't also add a plain "Review {person}'s access" task for them.
+- **Deciding to remove someone isn't the same as removing them.** Setting a former officer's decision to "Remove access" replaces their "Review and remove…" task with "Confirm {person} was removed from {service}". The "Former officer still has access" flag stays until someone marks that task done with a verification note.
 - **A blank "Responsible" field counts as a missing owner** in the account flags.
 - **"Ownership problems"** on the dashboard counts accounts flagged *Missing/unclear owner* or *Former officer owns*.
 - **"Who checked it?"** in the mark-done dialog is saved as the task's assignee. Reopening a task sets it back to to-do, keeps the note, and clears the date.
@@ -109,6 +115,7 @@ A few choices we made about how ClubSec behaves:
 - **No login or access control.** Anyone using the browser can see and change the data. Don't use a shared or public computer.
 - The secret guard is a pattern check and can be worked around. Officers still need to avoid typing secrets.
 - No undo, other than Reopen for tasks. Deletes ask for confirmation first.
+- On phones (under 640px) the Accounts list and access map show as stacked cards. The printable report keeps its tables and is meant for desktop or PDF.
 - English only. Accessibility was considered (labels, focus rings, keyboard Escape for dialogs) but hasn't been audited.
 
 ## Testing

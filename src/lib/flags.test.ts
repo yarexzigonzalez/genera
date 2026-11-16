@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { AccessEntry, Account } from '../types'
+import type { AccessEntry, Account, Task } from '../types'
 import { accountFlags, matchesFlagFilter } from './flags'
 
 const base: Account = {
@@ -41,8 +41,15 @@ describe('accountFlags', () => {
     expect(accountFlags({ ...base, responsibleOwner: '  ' }, [])).toEqual(['owner_unclear'])
   })
 
-  it('does not flag former officers marked for removal, or other accounts', () => {
-    expect(accountFlags(base, [entry({ officerStatus: 'former', decision: 'remove' })])).toEqual([])
+  it('keeps flagging a former officer marked for removal until the removal is verified', () => {
+    const removed = entry({ officerStatus: 'former', decision: 'remove' })
+    const confirm = { id: 'confirm-removed:a:e', status: 'todo', verificationNote: '' } as Task
+    expect(accountFlags(base, [removed])).toEqual(['former_access'])
+    expect(accountFlags(base, [removed], [confirm])).toEqual(['former_access'])
+    expect(accountFlags(base, [removed], [{ ...confirm, status: 'done', verificationNote: 'Checked Nov 20' }])).toEqual([])
+  })
+
+  it('ignores former officers on other accounts', () => {
     expect(accountFlags(base, [entry({ accountId: 'b', officerStatus: 'former' })])).toEqual([])
   })
 })

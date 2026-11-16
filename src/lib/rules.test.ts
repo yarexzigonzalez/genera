@@ -6,7 +6,7 @@ import { buildSampleData } from '../data/sampleClub'
 const acct = (o: Partial<Account> = {}): Account => ({
   id: 'ig',
   serviceName: 'Instagram',
-  category: 'Social Media',
+  category: 'Other',
   purpose: '',
   responsibleOwner: 'President',
   ownershipStatus: 'confirmed',
@@ -69,8 +69,32 @@ describe('generateTasks', () => {
     })
   })
 
-  it('former officer marked for removal gets no remove task', () => {
-    expect(ids(generateTasks([acct()], [entry({ officerStatus: 'former', decision: 'remove' })]))).toEqual(GENERAL)
+  it('former officer marked for removal -> high "Confirm … was removed" task (not cleared)', () => {
+    const [t] = generateTasks([acct()], [entry({ officerStatus: 'former', decision: 'remove' })])
+    expect(t).toMatchObject({
+      id: 'confirm-removed:ig:e1',
+      title: 'Confirm Leo was removed from Instagram',
+      priority: 'high',
+      category: 'Account access & ownership',
+    })
+  })
+
+  it('switching a former officer to "remove" swaps the task and keeps it open until verified', () => {
+    const former = entry({ officerStatus: 'former', decision: 'undecided' })
+    const before = generateTasks([acct()], [former])
+    const after = mergeTasks(before, generateTasks([acct()], [{ ...former, decision: 'remove' }]))
+    expect(ids(after)).toEqual(['confirm-removed:ig:e1', ...GENERAL])
+    expect(after[0].status).toBe('todo')
+    // Still open on the next sync until someone marks it done with a note
+    expect(mergeTasks(after, generateTasks([acct()], [{ ...former, decision: 'remove' }]))[0].status).toBe('todo')
+  })
+
+  it('a verified removal stays done while the access entry remains', () => {
+    const removed = entry({ officerStatus: 'former', decision: 'remove' })
+    const done = generateTasks([acct()], [removed]).map((t) =>
+      t.id === 'confirm-removed:ig:e1' ? { ...t, status: 'done' as const, verificationNote: 'Checked member list Nov 20' } : t,
+    )
+    expect(mergeTasks(done, generateTasks([acct()], [removed]))[0]).toMatchObject({ status: 'done', verificationNote: 'Checked member list Nov 20' })
   })
 
   it('unreviewed access -> medium review task', () => {
@@ -83,9 +107,9 @@ describe('generateTasks', () => {
     expect(ids(tasks)).toEqual(['remove-former-access:ig:e1', ...GENERAL])
   })
 
-  it('unreviewed former officer marked for removal still gets a review task', () => {
+  it('unreviewed former officer marked for removal only gets the confirm-removed task', () => {
     const tasks = generateTasks([acct()], [entry({ officerStatus: 'former', decision: 'remove', accessReviewed: false })])
-    expect(ids(tasks)).toEqual(['review-access:ig:e1', ...GENERAL])
+    expect(ids(tasks)).toEqual(['confirm-removed:ig:e1', ...GENERAL])
   })
 
   it('Storage/Files -> medium file ownership task in Files category', () => {
@@ -95,6 +119,37 @@ describe('generateTasks', () => {
       priority: 'medium',
       category: 'Files & document transfer',
     })
+  })
+
+  it.each(['Email', 'Social Media', 'Finance/Payments'] as const)('%s -> high 2-step verification task', (category) => {
+    const tasks = generateTasks([acct({ category })], [])
+    expect(tasks[0]).toMatchObject({
+      id: 'two-step-holder:ig:-',
+      title: 'Confirm who holds 2-step verification for Instagram',
+      priority: 'high',
+      category: 'Recovery & admin continuity',
+    })
+    expect(tasks).toHaveLength(3)
+  })
+
+  it.each(['Storage/Files', 'Website', 'Communication', 'Other'] as const)('%s gets no 2-step task', (category) => {
+    expect(ids(generateTasks([acct({ category })], [])).some((id) => id.startsWith('two-step-holder'))).toBe(false)
+  })
+
+  it('Storage/Files -> high "move files out of personal accounts" and medium "mark sensitive files"', () => {
+    const tasks = generateTasks([acct({ category: 'Storage/Files', serviceName: 'Google Drive' })], [])
+    expect(tasks.find((t) => t.id === 'move-personal-files:ig:-')).toMatchObject({
+      title: "Move club files out of graduating officers' personal/school accounts",
+      priority: 'high',
+      category: 'Files & document transfer',
+      accountId: 'ig',
+    })
+    expect(tasks.find((t) => t.id === 'restrict-sensitive-files:ig:-')).toMatchObject({
+      title: 'Mark sensitive files (e.g. past applicant notes) and limit who can see them',
+      priority: 'medium',
+      category: 'Files & document transfer',
+    })
+    expect(ids(generateTasks([acct({ category: 'Email' })], [])).some((id) => /personal-files|sensitive-files/.test(id))).toBe(false)
   })
 
   it('ignores access entries belonging to other accounts', () => {

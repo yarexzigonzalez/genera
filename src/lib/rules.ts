@@ -3,7 +3,7 @@
  * Auto task ids are `${rule}:${accountId}:${accessEntryId}` (with "-" for none),
  * so a task keeps its identity (and its progress) every time the checklist is regenerated.
  */
-import type { AccessEntry, Account, ClubData, Priority, Task, TaskCategory } from '../types'
+import type { AccessEntry, Account, Category, ClubData, Priority, Task, TaskCategory } from '../types'
 
 export type RuleKey =
   | 'confirm-owner'
@@ -11,8 +11,12 @@ export type RuleKey =
   | 'confirm-incoming-access'
   | 'update-recovery'
   | 'remove-former-access'
+  | 'confirm-removed'
   | 'review-access'
   | 'confirm-file-ownership'
+  | 'two-step-holder'
+  | 'move-personal-files'
+  | 'restrict-sensitive-files'
   | 'record-checks'
   | 'handover-notes'
 
@@ -46,6 +50,9 @@ function autoTask(
   }
 }
 
+/** Account types where a lost 2-step verification device can lock the club out. */
+const TWO_STEP_CATEGORIES: Category[] = ['Email', 'Social Media', 'Finance/Payments']
+
 /** Builds the full list of auto tasks implied by the current accounts and access entries. */
 export function generateTasks(accounts: Account[], entries: AccessEntry[]): Task[] {
   const tasks: Task[] = []
@@ -63,20 +70,33 @@ export function generateTasks(accounts: Account[], entries: AccessEntry[]): Task
     if (a.recoveryStatus === 'former_officer' || a.recoveryStatus === 'unknown') {
       tasks.push(autoTask('update-recovery', `Update recovery contact for ${s}`, RECOVERY, 'high', a.id))
     }
+    if (TWO_STEP_CATEGORIES.includes(a.category)) {
+      tasks.push(autoTask('two-step-holder', `Confirm who holds 2-step verification for ${s}`, RECOVERY, 'high', a.id))
+    }
     for (const e of entries) {
       if (e.accountId !== a.id) continue
       const p = e.personOrRole
-      if (e.officerStatus === 'former' && (e.decision === 'retain' || e.decision === 'undecided')) {
+      if (e.officerStatus === 'former' && e.decision === 'remove') {
+        // Deciding to remove isn't the same as removing: someone has to confirm it happened.
+        tasks.push(autoTask('confirm-removed', `Confirm ${p} was removed from ${s}`, OWNERSHIP, 'high', a.id, e.id))
+      } else if (e.officerStatus === 'former') {
         tasks.push(autoTask('remove-former-access', `Review and remove ${p}'s access to ${s}`, OWNERSHIP, 'high', a.id, e.id))
       } else if (!e.accessReviewed) {
-        // Decision: skipped when the "review and remove" task above already covers this person,
-        // so the checklist doesn't show two near-identical tasks.
+        // Former officers are already covered by one of the tasks above, so no separate review task.
         tasks.push(autoTask('review-access', `Review ${p}'s access to ${s}`, OWNERSHIP, 'medium', a.id, e.id))
       }
     }
     if (a.category === 'Storage/Files') {
       tasks.push(
         autoTask('confirm-file-ownership', `Confirm shared files/folders for ${s} are owned by a club account`, FILES, 'medium', a.id),
+        autoTask('move-personal-files', "Move club files out of graduating officers' personal/school accounts", FILES, 'high', a.id),
+        autoTask(
+          'restrict-sensitive-files',
+          'Mark sensitive files (e.g. past applicant notes) and limit who can see them',
+          FILES,
+          'medium',
+          a.id,
+        ),
       )
     }
   }

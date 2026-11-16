@@ -24,7 +24,7 @@ export default function ReportPage() {
   const { data } = useStore()
   const stats = taskStats(data.tasks)
   const accountName = (id: string) => data.accounts.find((a) => a.id === id)?.serviceName ?? ''
-  const withFlags = data.accounts.map((a) => ({ a, flags: accountFlags(a, data.accessEntries) }))
+  const withFlags = data.accounts.map((a) => ({ a, flags: accountFlags(a, data.accessEntries, data.tasks) }))
   const gaps = withFlags.filter((x) => x.flags.length > 0)
   const done = data.tasks
     .filter((t) => t.status === 'done')

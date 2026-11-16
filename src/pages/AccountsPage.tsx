@@ -28,7 +28,7 @@ export default function AccountsPage() {
   }
 
   const rows = data.accounts
-    .map((a) => ({ account: a, flags: accountFlags(a, data.accessEntries) }))
+    .map((a) => ({ account: a, flags: accountFlags(a, data.accessEntries, data.tasks) }))
     .filter((r) => matchesFlagFilter(r.flags, flagFilter))
     .filter((r) => categoryFilter === 'all' || r.account.category === categoryFilter)
 
@@ -74,7 +74,7 @@ export default function AccountsPage() {
         )}
       </div>
 
-      <Card className="overflow-x-auto">
+      <Card className="sm:overflow-x-auto">
         {data.accounts.length === 0 ? (
           <div className="p-8 text-center text-slate-600">
             <p className="mb-3">No accounts yet.</p>
@@ -85,7 +85,36 @@ export default function AccountsPage() {
         ) : rows.length === 0 ? (
           <p className="p-6 text-center text-slate-600">No accounts match these filters.</p>
         ) : (
-          <table className="w-full text-sm">
+          <>
+          {/* Phones: stacked cards */}
+          <ul className="divide-y divide-slate-100 sm:hidden">
+            {rows.map(({ account: a, flags }) => (
+              <li key={a.id} className="p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <Link to={`/accounts/${a.id}`} className="font-medium text-indigo-700 hover:underline">
+                    {a.serviceName}
+                  </Link>
+                  <Button variant="ghost" className="-mr-2 -mt-1 shrink-0" onClick={() => setEditing(a)}>
+                    Edit
+                  </Button>
+                </div>
+                {a.purpose && <p className="text-xs text-slate-500">{a.purpose}</p>}
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  <dt className="text-slate-500">Category</dt>
+                  <dd>{a.category}</dd>
+                  <dt className="text-slate-500">Responsible</dt>
+                  <dd>{a.responsibleOwner || <span className="text-slate-400">Not set</span>}</dd>
+                  <dt className="text-slate-500">With access</dt>
+                  <dd>{accessCount(a.id)}</dd>
+                </dl>
+                <div className="mt-2">
+                  <FlagBadges flags={flags} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {/* Larger screens: table */}
+          <table className="hidden w-full text-sm sm:table">
             <thead className="bg-slate-50 text-left text-slate-600">
               <tr>
                 <th className="px-4 py-2 font-medium">Service</th>
@@ -126,6 +155,7 @@ export default function AccountsPage() {
               ))}
             </tbody>
           </table>
+          </>
         )}
       </Card>
       <p className="mt-2 text-xs text-slate-500">

@@ -1,4 +1,5 @@
-import type { AccessEntry, Account } from '../types'
+import type { AccessEntry, Account, Task } from '../types'
+import { makeTaskId } from './rules'
 
 export const FLAG_KEYS = [
   'owner_unclear',
@@ -17,18 +18,24 @@ export const FLAG_LABELS: Record<FlagKey, string> = {
   former_access: 'Former officer still has access',
 }
 
-/** A former officer still has access unless the club has decided to remove them. */
-export function isFormerWithAccess(e: AccessEntry): boolean {
-  return e.officerStatus === 'former' && e.decision !== 'remove'
+/**
+ * A former officer counts as still having access until someone has marked
+ * "Confirm {person} was removed" done with a verification note.
+ */
+export function isFormerWithAccess(e: AccessEntry, tasks: Task[] = []): boolean {
+  if (e.officerStatus !== 'former') return false
+  if (e.decision !== 'remove') return true
+  const confirmId = makeTaskId('confirm-removed', e.accountId, e.id)
+  return !tasks.some((t) => t.id === confirmId && t.status === 'done')
 }
 
-export function accountFlags(account: Account, entries: AccessEntry[]): FlagKey[] {
+export function accountFlags(account: Account, entries: AccessEntry[], tasks: Task[] = []): FlagKey[] {
   const flags: FlagKey[] = []
   if (account.ownershipStatus === 'unclear' || !account.responsibleOwner.trim()) flags.push('owner_unclear')
   if (account.ownershipStatus === 'former_officer') flags.push('former_owner')
   if (account.incomingAccess === 'unconfirmed') flags.push('incoming_unconfirmed')
   if (account.recoveryStatus !== 'current') flags.push('recovery_outdated')
-  if (entries.some((e) => e.accountId === account.id && isFormerWithAccess(e))) flags.push('former_access')
+  if (entries.some((e) => e.accountId === account.id && isFormerWithAccess(e, tasks))) flags.push('former_access')
   return flags
 }
 
