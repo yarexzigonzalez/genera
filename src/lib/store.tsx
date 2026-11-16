@@ -35,8 +35,8 @@ function upsert<T extends { id: string }>(list: T[], item: T): T[] {
   return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item]
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<ClubData>(initialData)
+export function StoreProvider({ children, initial }: { children: ReactNode; initial?: ClubData }) {
+  const [data, setData] = useState<ClubData>(() => (initial ? finalize(initial) : initialData()))
 
   useEffect(() => {
     saveRaw(data)

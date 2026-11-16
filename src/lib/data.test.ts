@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { looksLikeSecret, parseImport, sanitizeClubData, today } from './data'
+import { exportJson, looksLikeSecret, parseImport, sanitizeClubData, today } from './data'
 import { buildSampleData } from '../data/sampleClub'
 
 describe('sanitizeClubData', () => {
@@ -65,5 +65,13 @@ describe('looksLikeSecret', () => {
 describe('today', () => {
   it('formats a local date', () => {
     expect(today(new Date(2026, 0, 5))).toBe('2026-01-05')
+  })
+})
+
+describe('export/import round trip', () => {
+  it('re-imports an export unchanged', () => {
+    const s = buildSampleData()
+    const res = parseImport(exportJson(s))
+    expect(res).toEqual({ ok: true, data: s })
   })
 })

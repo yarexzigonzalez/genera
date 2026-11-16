@@ -133,3 +133,7 @@ export function looksLikeSecret(text: string): boolean {
 
 export const SECRET_WARNING =
   'This looks like it might contain a password or code. ClubSec never stores passwords or recovery codes — please remove it.'
+
+export function exportJson(data: ClubData): string {
+  return JSON.stringify(data, null, 2)
+}

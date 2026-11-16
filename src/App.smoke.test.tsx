@@ -1,0 +1,48 @@
+// Render smoke tests: each page renders (server-side) without throwing, with empty and demo data.
+import { renderToString } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import App from './App'
+import { buildSampleData } from './data/sampleClub'
+import { emptyData } from './lib/data'
+import { StoreProvider } from './lib/store'
+import type { ClubData } from './types'
+
+function render(path: string, data: ClubData) {
+  return renderToString(
+    <MemoryRouter initialEntries={[path]}>
+      <StoreProvider initial={data}>
+        <App />
+      </StoreProvider>
+    </MemoryRouter>,
+  )
+}
+
+const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/nope']
+
+describe('pages render', () => {
+  it.each(ROUTES)('%s with demo data', (path) => {
+    const html = render(path, buildSampleData())
+    expect(html).toContain('ClubSec never stores passwords or recovery codes')
+  })
+
+  it.each(ROUTES)('%s with no data', (path) => {
+    expect(() => render(path, emptyData())).not.toThrow()
+  })
+
+  it('shows the Start here guide when empty', () => {
+    expect(render('/', emptyData())).toContain('Start here')
+  })
+
+  it('filters accounts from a dashboard link', () => {
+    const html = render('/accounts?flag=ownership', buildSampleData())
+    expect(html).toContain('Linktree')
+    expect(html).not.toContain('GroupMe')
+  })
+
+  it('never uses "you are secure" language', () => {
+    for (const path of ROUTES) {
+      expect(render(path, buildSampleData()).toLowerCase()).not.toMatch(/you are secure|is secure|fully secured/)
+    }
+  })
+})
