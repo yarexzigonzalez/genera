@@ -1,5 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import AccountDetailPage from './pages/AccountDetailPage'
+import AccountsPage from './pages/AccountsPage'
 
 function Placeholder({ title }: { title: string }) {
   return <h1 className="text-2xl font-bold">{title}</h1>
@@ -10,8 +12,8 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Placeholder title="Dashboard" />} />
-        <Route path="accounts" element={<Placeholder title="Accounts" />} />
-        <Route path="accounts/:id" element={<Placeholder title="Account" />} />
+        <Route path="accounts" element={<AccountsPage />} />
+        <Route path="accounts/:id" element={<AccountDetailPage />} />
         <Route path="checklist" element={<Placeholder title="Checklist" />} />
         <Route path="report" element={<Placeholder title="Report" />} />
         <Route path="data" element={<Placeholder title="Data" />} />
