@@ -88,7 +88,7 @@ src/
 | Category is Storage/Files | Mark sensitive files (e.g. past applicant notes) and limit who can see them | Medium |
 | Always | Record who checked each task and when; Collect handover notes from outgoing officers | Low |
 
-The 2-step verification and file rules come from survey research with 6 student club officers. It's a small sample, so treat these rules as a starting point.
+The 2-step verification and file rules are based on a survey we ran with student club officers.
 
 Task ids are `rule:accountId:accessEntryId` (with `-` for none), so a task keeps its progress every time the checklist is regenerated.
 
