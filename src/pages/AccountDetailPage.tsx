@@ -3,9 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import AccessMap from '../components/AccessMap'
 import AccountForm from '../components/AccountForm'
 import FlagBadges from '../components/FlagBadges'
+import TaskItem from '../components/TaskItem'
 import { Button, Card, PageHeader } from '../components/ui'
 import { accountFlags } from '../lib/flags'
 import { useStore } from '../lib/store'
+import { sortTasks } from '../lib/tasks'
 import { INCOMING_LABELS, OWNERSHIP_LABELS, RECOVERY_LABELS } from '../types'
 
 export default function AccountDetailPage() {
@@ -27,6 +29,7 @@ export default function AccountDetailPage() {
   }
 
   const flags = accountFlags(account, data.accessEntries)
+  const tasks = sortTasks(data.tasks.filter((t) => t.accountId === account.id))
   const fields: Array<[string, string]> = [
     ['Category', account.category],
     ['Used for', account.purpose || '—'],
@@ -83,6 +86,22 @@ export default function AccountDetailPage() {
         </p>
         <Card>
           <AccessMap accountId={account.id} />
+        </Card>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">Checklist tasks for this account</h2>
+        <p className="mb-2 text-sm text-slate-600">These update automatically when you change the details or access map above.</p>
+        <Card>
+          {tasks.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-slate-500">No tasks for this account.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {tasks.map((t) => (
+                <TaskItem key={t.id} task={t} showAccount={false} />
+              ))}
+            </ul>
+          )}
         </Card>
       </section>
 
