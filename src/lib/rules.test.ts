@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { AccessEntry, Account, Task } from '../types'
-import { generateTasks, makeTaskId, mergeTasks, syncTasks } from './rules'
-import { buildSampleData } from '../data/sampleClub'
+import type { AccessEntry, Account, Task } from '../types.js'
+import { generateTasks, makeTaskId, mergeTasks, syncTasks } from './rules.js'
+import { buildSampleData } from '../data/sampleClub.js'
 
 const acct = (o: Partial<Account> = {}): Account => ({
   id: 'ig',

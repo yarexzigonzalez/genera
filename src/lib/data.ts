@@ -5,7 +5,7 @@ import {
   type Account,
   type ClubData,
   type Task,
-} from '../types'
+} from '../types.js'
 
 export function emptyData(): ClubData {
   return { version: 1, clubName: '', accounts: [], accessEntries: [], tasks: [] }
@@ -36,6 +36,9 @@ function oneOf<T extends string>(v: unknown, allowed: readonly T[], fallback: T)
   return typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback
 }
 
+/** Only present when true, so older data and exports stay unchanged. */
+const aiFlag = (v: Obj): { aiSuggested?: true } => (v.aiSuggested === true ? { aiSuggested: true } : {})
+
 function sanitizeAccount(v: Obj): Account | null {
   const id = str(v.id)
   const serviceName = str(v.serviceName).trim()
@@ -50,6 +53,7 @@ function sanitizeAccount(v: Obj): Account | null {
     incomingAccess: oneOf(v.incomingAccess, ['confirmed', 'unconfirmed'] as const, 'unconfirmed'),
     recoveryStatus: oneOf(v.recoveryStatus, ['current', 'former_officer', 'unknown'] as const, 'unknown'),
     notes: str(v.notes),
+    ...aiFlag(v),
   }
 }
 
@@ -65,6 +69,7 @@ function sanitizeAccess(v: Obj, accountIds: Set<string>): AccessEntry | null {
     officerStatus: oneOf(v.officerStatus, ['current', 'former'] as const, 'current'),
     accessReviewed: v.accessReviewed === true,
     decision: oneOf(v.decision, ['retain', 'remove', 'undecided'] as const, 'undecided'),
+    ...aiFlag(v),
   }
 }
 
@@ -86,6 +91,7 @@ function sanitizeTask(v: Obj): Task | null {
     verificationNote,
     completedDate: str(v.completedDate),
     source: oneOf(v.source, ['auto', 'manual'] as const, 'manual'),
+    ...aiFlag(v),
   }
 }
 
@@ -97,7 +103,7 @@ function dedupe<T extends { id: string }>(items: T[]): T[] {
 export type ParseResult = { ok: true; data: ClubData } | { ok: false; error: string }
 
 export function sanitizeClubData(raw: unknown): ParseResult {
-  if (!isObj(raw)) return { ok: false, error: 'This file is not a ClubSec export.' }
+  if (!isObj(raw)) return { ok: false, error: 'This file is not a Genera export.' }
   if (!Array.isArray(raw.accounts) || !Array.isArray(raw.accessEntries) || !Array.isArray(raw.tasks)) {
     return { ok: false, error: 'This file is missing accounts, access entries, or tasks.' }
   }
@@ -122,7 +128,7 @@ export function parseImport(text: string): ParseResult {
 
 /**
  * Rough check for text that looks like someone pasted a password or code.
- * ClubSec refuses to save such text. It's a guardrail, not a guarantee.
+ * Genera refuses to save such text. It's a guardrail, not a guarantee.
  */
 const SECRET_PATTERN =
   /\b(password|passwd|pwd|passcode|pin|recovery code|backup codes?|2fa code|verification code|security answer)\s*(is|[:=])/i
@@ -132,7 +138,7 @@ export function looksLikeSecret(text: string): boolean {
 }
 
 export const SECRET_WARNING =
-  'This looks like it might contain a password or code. ClubSec never stores passwords or recovery codes — please remove it.'
+  'This looks like it might contain a password or code. Genera never stores passwords or recovery codes — please remove it.'
 
 export function exportJson(data: ClubData): string {
   return JSON.stringify(data, null, 2)

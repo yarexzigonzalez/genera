@@ -79,7 +79,7 @@ export default function AccountForm({
         <Field label="Notes" hint="Anything useful for the handover. No passwords or codes.">
           <textarea rows={3} className={inputClass} value={a.notes} onChange={(e) => set('notes', e.target.value)} />
         </Field>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary">

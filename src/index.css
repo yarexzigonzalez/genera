@@ -1,8 +1,77 @@
 @import "tailwindcss";
 
+/*
+ * Genera brand tokens. Every text/background pairing here is checked for
+ * WCAG AA contrast in src/theme.test.ts — run the tests after changing a value.
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #050806;
+  --color-surface: #0b150d;
+  --color-raised: #132219;
+  --color-brand: #1d3b23;
+  --color-line: #2a3f2f;
+  --color-line-strong: #41604a;
+
+  --color-fg: #ffffff;
+  --color-soft: #d3ded6;
+  --color-muted: #a9bbad;
+
+  --color-accent: #a0c68e;
+  --color-accent-hi: #bcdcab;
+
+  --color-danger: #ff9d92;
+  --color-warn: #f2c96b;
+  --color-ok: #a0c68e;
+}
+
+/* Width of the docked Ask Genera panel (desktop only). */
+:root {
+  --panel-w: 400px;
+}
+@media (min-width: 80rem) {
+  :root {
+    --panel-w: 440px;
+  }
+}
+
 @layer base {
+  html {
+    font-size: 106.25%; /* 17px on phones */
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: 112.5%; /* 18px on larger screens */
+    }
+  }
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply text-fg antialiased;
+    background-color: var(--color-ink);
+    background-image: linear-gradient(165deg, #050806 0%, #050806 50%, #0d2014 82%, #1d3b23 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  select option {
+    background: var(--color-surface);
+    color: var(--color-fg);
+  }
+}
+
+/* Used by the agent's show_in_app tool to point at part of the page. */
+.genera-highlight {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+  animation: genera-pulse 1.2s ease-in-out 3;
+}
+@keyframes genera-pulse {
+  50% {
+    outline-color: transparent;
   }
 }
 
@@ -10,12 +79,22 @@
   @page {
     margin: 1.5cm;
   }
+  html {
+    font-size: 12px;
+  }
   .no-print {
     display: none !important;
   }
   body {
-    background: white;
-    font-size: 11pt;
+    background: white !important;
+    color: black !important;
+  }
+  /* Printouts are always black on white, whatever the screen theme is. */
+  main * {
+    color: black !important;
+    background: transparent !important;
+    border-color: #bbb !important;
+    box-shadow: none !important;
   }
   main {
     max-width: none !important;

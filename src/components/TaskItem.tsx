@@ -26,30 +26,30 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
   }
 
   return (
-    <li className={`flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start ${done ? 'bg-slate-50/60' : ''}`}>
+    <li className={`flex flex-col gap-3 px-4 py-3 @min-[640px]:flex-row @min-[640px]:items-start ${done ? 'bg-raised/60' : ''}`}>
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {done ? <Badge tone="green">✓ Done</Badge> : <Badge tone={priorityTone[task.priority]}>{task.priority} priority</Badge>}
-          <span className={`font-medium ${done ? 'text-slate-500' : ''}`}>{task.title}</span>
-          {task.source === 'manual' && <Badge tone="indigo">Added by you</Badge>}
+          <span className={`font-medium ${done ? 'text-muted' : ''}`}>{task.title}</span>
+          {task.aiSuggested ? <Badge tone="indigo">Suggested by Genera</Badge> : task.source === 'manual' && <Badge tone="indigo">Added by you</Badge>}
         </div>
         {showAccount && account && (
-          <Link to={`/accounts/${account.id}`} className="text-xs text-indigo-700 hover:underline">
+          <Link to={`/accounts/${account.id}`} className="text-sm text-accent hover:underline">
             {account.serviceName}
           </Link>
         )}
         {done && (
-          <p className="mt-1 text-sm text-slate-700">
-            <span className="text-slate-500">Verified by {task.assignee || 'someone (name not recorded)'} on {task.completedDate}:</span>{' '}
+          <p className="mt-1 text-sm text-soft">
+            <span className="text-muted">Verified by {task.assignee || 'someone (name not recorded)'} on {task.completedDate}:</span>{' '}
             {task.verificationNote}
           </p>
         )}
         {!done && (
-          <label className="mt-2 flex items-center gap-2 whitespace-nowrap text-xs text-slate-600">
+          <label className="mt-2 flex items-center gap-2 whitespace-nowrap text-sm text-soft">
             Assigned to
             <input
               list="assignee-options"
-              className={`${inputClass.replace("w-full", "w-48")} py-1 text-xs`}
+              className={`${inputClass.replace("w-full", "w-48")} py-1 text-sm`}
               placeholder="Nobody yet"
               value={assignee}
               onChange={(e) => setAssignee(e.target.value)}
@@ -58,9 +58,9 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
             />
           </label>
         )}
-        {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+        {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       </div>
-      <div className="flex flex-wrap gap-2 sm:justify-end">
+      <div className="flex flex-wrap gap-2 @min-[640px]:justify-end">
         {done ? (
           <Button variant="ghost" onClick={() => saveTask(reopenTask(task))}>
             Reopen
@@ -77,7 +77,7 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
             </Button>
             <Button
               variant="ghost"
-              className="text-red-700"
+              className="text-danger"
               onClick={() => window.confirm(`Delete the task "${task.title}"?`) && deleteTask(task.id)}
             >
               Delete

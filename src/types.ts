@@ -1,4 +1,4 @@
-// Core ClubSec data model. Note: there are deliberately NO fields for
+// Core Genera data model. Note: there are deliberately NO fields for
 // passwords, recovery codes, recovery emails/phones, or any other secret.
 
 export const CATEGORIES = [
@@ -28,6 +28,8 @@ export interface Account {
   /** Who the account's recovery contact belongs to. We never store the contact itself. */
   recoveryStatus: RecoveryStatus
   notes: string
+  /** Set when an officer approved a change suggested by the Genera agent. */
+  aiSuggested?: boolean
 }
 
 export type OfficerStatus = 'current' | 'former'
@@ -40,6 +42,7 @@ export interface AccessEntry {
   officerStatus: OfficerStatus
   accessReviewed: boolean
   decision: AccessDecision
+  aiSuggested?: boolean
 }
 
 export const TASK_CATEGORIES = [
@@ -68,6 +71,7 @@ export interface Task {
   /** YYYY-MM-DD, set when marked done. */
   completedDate: string
   source: TaskSource
+  aiSuggested?: boolean
 }
 
 export interface ClubData {

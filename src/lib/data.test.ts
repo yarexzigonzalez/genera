@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { exportJson, looksLikeSecret, parseImport, sanitizeClubData, today } from './data'
-import { buildSampleData } from '../data/sampleClub'
+import { exportJson, looksLikeSecret, parseImport, sanitizeClubData, today } from './data.js'
+import { buildSampleData } from '../data/sampleClub.js'
 
 describe('sanitizeClubData', () => {
-  it('rejects non-ClubSec input', () => {
+  it('rejects non-Genera input', () => {
     expect(sanitizeClubData(null).ok).toBe(false)
     expect(sanitizeClubData({ accounts: [] }).ok).toBe(false)
   })

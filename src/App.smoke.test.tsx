@@ -18,12 +18,12 @@ function render(path: string, data: ClubData) {
   )
 }
 
-const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/nope']
+const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/signin', '/nope']
 
 describe('pages render', () => {
   it.each(ROUTES)('%s with demo data', (path) => {
     const html = render(path, buildSampleData())
-    expect(html).toContain('ClubSec never stores passwords or recovery codes')
+    expect(html).toContain('Genera never stores passwords or recovery codes')
   })
 
   it.each(ROUTES)('%s with no data', (path) => {

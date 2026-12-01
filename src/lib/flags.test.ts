@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { AccessEntry, Account, Task } from '../types'
-import { accountFlags, matchesFlagFilter } from './flags'
+import type { AccessEntry, Account, Task } from '../types.js'
+import { accountFlags, matchesFlagFilter } from './flags.js'
 
 const base: Account = {
   id: 'a',

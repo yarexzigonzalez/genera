@@ -40,15 +40,15 @@ export default function AccountsPage() {
         title="Accounts"
         intro="Every account the club uses: email, files, social media, payments, and so on. Add each one, then open it to list who has access."
         actions={
-          <Button variant="primary" onClick={() => setEditing('new')}>
+          <Button variant="primary" data-guide="add-account" onClick={() => setEditing('new')}>
             + Add account
           </Button>
         }
       />
 
-      <div className="no-print mb-4 flex flex-wrap gap-3">
+      <div className="no-print mb-4 flex flex-wrap gap-3" data-guide="flag-filter">
         <label className="text-sm">
-          <span className="mr-2 text-slate-600">Show</span>
+          <span className="mr-2 text-soft">Show</span>
           <Select
             ariaLabel="Filter by flag"
             className={`${inputClass} inline-block w-auto`}
@@ -58,7 +58,7 @@ export default function AccountsPage() {
           />
         </label>
         <label className="text-sm">
-          <span className="mr-2 text-slate-600">Category</span>
+          <span className="mr-2 text-soft">Category</span>
           <Select<CategoryFilter>
             ariaLabel="Filter by category"
             className={`${inputClass} inline-block w-auto`}
@@ -74,48 +74,48 @@ export default function AccountsPage() {
         )}
       </div>
 
-      <Card className="sm:overflow-x-auto">
+      <Card className="@min-[640px]:overflow-x-auto">
         {data.accounts.length === 0 ? (
-          <div className="p-8 text-center text-slate-600">
+          <div className="p-8 text-center text-soft">
             <p className="mb-3">No accounts yet.</p>
             <Button variant="primary" onClick={() => setEditing('new')}>
               Add your first account
             </Button>
           </div>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-center text-slate-600">No accounts match these filters.</p>
+          <p className="p-6 text-center text-soft">No accounts match these filters.</p>
         ) : (
           <>
           {/* Phones: stacked cards */}
-          <ul className="divide-y divide-slate-100 sm:hidden">
+          <ul className="divide-y divide-line @min-[640px]:hidden">
             {rows.map(({ account: a, flags }) => (
               <li key={a.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <Link to={`/accounts/${a.id}`} className="font-medium text-indigo-700 hover:underline">
+                  <Link to={`/accounts/${a.id}`} className="font-medium text-accent hover:underline">
                     {a.serviceName}
                   </Link>
                   <Button variant="ghost" className="-mr-2 -mt-1 shrink-0" onClick={() => setEditing(a)}>
                     Edit
                   </Button>
                 </div>
-                {a.purpose && <p className="text-xs text-slate-500">{a.purpose}</p>}
+                {a.purpose && <p className="text-sm text-muted">{a.purpose}</p>}
                 <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt className="text-slate-500">Category</dt>
+                  <dt className="text-muted">Category</dt>
                   <dd>{a.category}</dd>
-                  <dt className="text-slate-500">Responsible</dt>
-                  <dd>{a.responsibleOwner || <span className="text-slate-400">Not set</span>}</dd>
-                  <dt className="text-slate-500">With access</dt>
+                  <dt className="text-muted">Responsible</dt>
+                  <dd>{a.responsibleOwner || <span className="text-muted">Not set</span>}</dd>
+                  <dt className="text-muted">With access</dt>
                   <dd>{accessCount(a.id)}</dd>
                 </dl>
                 <div className="mt-2">
-                  <FlagBadges flags={flags} />
+                  <FlagBadges flags={flags} accountId={a.id} />
                 </div>
               </li>
             ))}
           </ul>
           {/* Larger screens: table */}
-          <table className="hidden w-full text-sm sm:table">
-            <thead className="bg-slate-50 text-left text-slate-600">
+          <table className="hidden w-full text-sm @min-[640px]:table">
+            <thead className="bg-raised text-left text-soft">
               <tr>
                 <th className="px-4 py-2 font-medium">Service</th>
                 <th className="px-4 py-2 font-medium">Category</th>
@@ -125,20 +125,20 @@ export default function AccountsPage() {
                 <th className="px-4 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {rows.map(({ account: a, flags }) => (
-                <tr key={a.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/accounts/${a.id}`)}>
+                <tr key={a.id} className="hover:bg-raised cursor-pointer" onClick={() => navigate(`/accounts/${a.id}`)}>
                   <td className="px-4 py-3 font-medium">
-                    <Link to={`/accounts/${a.id}`} className="text-indigo-700 hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <Link to={`/accounts/${a.id}`} className="text-accent hover:underline" onClick={(e) => e.stopPropagation()}>
                       {a.serviceName}
                     </Link>
-                    {a.purpose && <div className="text-xs font-normal text-slate-500">{a.purpose}</div>}
+                    {a.purpose && <div className="text-sm font-normal text-muted">{a.purpose}</div>}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">{a.category}</td>
-                  <td className="px-4 py-3">{a.responsibleOwner || <span className="text-slate-400">Not set</span>}</td>
+                  <td className="px-4 py-3">{a.responsibleOwner || <span className="text-muted">Not set</span>}</td>
                   <td className="px-4 py-3">{accessCount(a.id)}</td>
                   <td className="px-4 py-3">
-                    <FlagBadges flags={flags} />
+                    <FlagBadges flags={flags} accountId={a.id} />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button
@@ -158,8 +158,8 @@ export default function AccountsPage() {
           </>
         )}
       </Card>
-      <p className="mt-2 text-xs text-slate-500">
-        Showing {rows.length} of {data.accounts.length} accounts. Flags come from what you entered; ClubSec doesn't connect to or check these services.
+      <p className="mt-2 text-sm text-muted">
+        Showing {rows.length} of {data.accounts.length} accounts. Flags come from what you entered; Genera doesn't connect to or check these services.
       </p>
 
       {editing && (
