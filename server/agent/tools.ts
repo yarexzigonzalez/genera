@@ -423,7 +423,38 @@ const proposeAccountUpdate: Tool = {
   },
 }
 
-export const TOOLS: Tool[] = [listAccounts, getAccount, listTasks, searchAppGuide, showInApp, proposeTasks, proposeAccessChange, proposeAccountUpdate]
+/**
+ * Lets every optional parameter also be null. Models like gpt-oss send
+ * `"flag": null` for "no filter", and Groq rejects the call (tool_use_failed)
+ * if the schema says string-only. Handlers already treat null as "not given".
+ */
+export function allowNullForOptional(schema: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...schema }
+  if (schema.type === 'object' && schema.properties && typeof schema.properties === 'object') {
+    const required = new Set(Array.isArray(schema.required) ? (schema.required as string[]) : [])
+    out.properties = Object.fromEntries(
+      Object.entries(schema.properties as Record<string, Record<string, unknown>>).map(([key, prop]) => {
+        const inner = allowNullForOptional(prop)
+        return [key, required.has(key) ? inner : nullable(inner)]
+      }),
+    )
+  }
+  if (schema.type === 'array' && schema.items && typeof schema.items === 'object') {
+    out.items = allowNullForOptional(schema.items as Record<string, unknown>)
+  }
+  return out
+}
+
+function nullable(prop: Record<string, unknown>): Record<string, unknown> {
+  const types = Array.isArray(prop.type) ? (prop.type as string[]) : [prop.type as string]
+  const out: Record<string, unknown> = { ...prop, type: types.includes('null') ? types : [...types, 'null'] }
+  if (Array.isArray(prop.enum) && !prop.enum.includes(null)) out.enum = [...(prop.enum as unknown[]), null]
+  return out
+}
+
+export const TOOLS: Tool[] = [listAccounts, getAccount, listTasks, searchAppGuide, showInApp, proposeTasks, proposeAccessChange, proposeAccountUpdate].map(
+  (t) => ({ ...t, parameters: allowNullForOptional(t.parameters) }),
+)
 export const READ_ONLY_TOOLS = TOOLS.filter((t) => t.readOnly)
 
 export function toolByName(name: string): Tool | undefined {

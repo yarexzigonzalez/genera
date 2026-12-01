@@ -6,7 +6,7 @@ import { HttpError } from '../http.js'
 import { handleAgentRequest, parseAgentRequest, type AgentDeps } from './handle.js'
 import { parseIntake, scrubNotes } from './intake.js'
 import { cleanAnswer, runAgent } from './loop.js'
-import { RateLimitError, groqClient, type ChatRequest, type ChatResponse, type ModelClient } from './model.js'
+import { ModelError, RateLimitError, groqClient, type ChatRequest, type ChatResponse, type ModelClient } from './model.js'
 import { chunkText, parseGuardScore, promptGuardScore } from './promptGuard.js'
 
 const CLUB = '11111111-1111-1111-1111-111111111111'
@@ -238,5 +238,19 @@ describe('groqClient', () => {
     const client = groqClient({ apiKey: 'k', model: 'm', reasoningEffort: 'low', fetchImpl: retry as typeof fetch })
     expect((await client.chat({ messages: [], maxTokens: 1 })).content).toBe('hi')
     expect(n).toBe(2)
+  })
+  it('retries once when Groq reports tool_use_failed, then gives up with a ModelError', async () => {
+    const failed = () =>
+      new Response('{"error":{"code":"tool_use_failed","message":"parameters for tool list_accounts did not match schema"}}', { status: 400 })
+    let n = 0
+    const flaky = vi.fn(async () => (++n === 1 ? failed() : new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }))))
+    const client = groqClient({ apiKey: 'k', model: 'm', fetchImpl: flaky as typeof fetch })
+    expect((await client.chat({ messages: [], maxTokens: 1 })).content).toBe('ok')
+    expect(n).toBe(2)
+
+    const always = vi.fn(async () => failed())
+    const broken = groqClient({ apiKey: 'k', model: 'm', fetchImpl: always as typeof fetch })
+    await expect(broken.chat({ messages: [], maxTokens: 1 })).rejects.toBeInstanceOf(ModelError)
+    expect(always).toHaveBeenCalledTimes(2)
   })
 })

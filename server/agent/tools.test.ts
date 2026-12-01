@@ -119,3 +119,51 @@ describe('helpers', () => {
     expect(explainContext(syncTasks(buildSampleData()), 'nope', 'recovery_outdated')).toBeNull()
   })
 })
+
+describe('null arguments (gpt-oss sends null for "no filter")', () => {
+  it('every optional parameter in every tool schema accepts null; required ones do not', () => {
+    const check = (schema: Record<string, unknown>, path: string) => {
+      if (schema.type !== 'object' && !(Array.isArray(schema.type) && schema.type.includes('object'))) return
+      const required = new Set((schema.required as string[] | undefined) ?? [])
+      for (const [key, raw] of Object.entries((schema.properties ?? {}) as Record<string, Record<string, unknown>>)) {
+        const types = Array.isArray(raw.type) ? raw.type : [raw.type]
+        expect(types.includes('null'), `${path}.${key}`).toBe(!required.has(key))
+        if (!required.has(key) && Array.isArray(raw.enum)) expect(raw.enum, `${path}.${key} enum`).toContain(null)
+        check(raw, `${path}.${key}`)
+        if (raw.items) check(raw.items as Record<string, unknown>, `${path}.${key}[]`)
+      }
+    }
+    for (const t of TOOLS) check(t.parameters, t.name)
+    expect((toolByName('list_accounts')!.parameters.properties as Record<string, { type: unknown }>).flag.type).toEqual(['string', 'null'])
+  })
+
+  it('treats null as "no filter" in every handler', () => {
+    expect(run('list_accounts', { flag: null, category: null }).content).toBe(run('list_accounts', {}).content)
+    expect(run('list_tasks', { status: null, priority: null, account_id: null, assignee: null }).content).toBe(run('list_tasks', {}).content)
+    const nav = run('show_in_app', { page: 'checklist', account_id: null, highlight: null })
+    expect(nav.events).toEqual(run('show_in_app', { page: 'checklist' }).events)
+
+    const tasks = run('propose_tasks', { tasks: [{ title: 'Back up Discord server settings', priority: 'low', reason: 'Keep history', category: null, account_id: null }] })
+    expect(tasks.events?.[0]).toMatchObject({ type: 'proposal', proposal: { kind: 'task', accountId: '' } })
+
+    const access = run('propose_access_change', {
+      access_entry_id: 'instagram-0',
+      decision: 'remove',
+      officer_status: null,
+      access_reviewed: null,
+      reason: 'Graduated',
+    })
+    expect(access.events?.[0]).toMatchObject({ type: 'proposal', proposal: { kind: 'access' } })
+
+    const update = run('propose_account_update', {
+      account_id: 'linktree',
+      responsible_owner: 'Social Media Chair',
+      ownership_status: null,
+      incoming_access: null,
+      recovery_status: null,
+      reason: 'Treasurer runs dues',
+    })
+    expect(update.events?.[0]).toMatchObject({ type: 'proposal', proposal: { kind: 'account' } })
+  })
+})
+

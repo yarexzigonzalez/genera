@@ -56,7 +56,7 @@ export function groqClient(opts: GroqOptions): ModelClient {
   let sendReasoning = Boolean(opts.reasoningEffort)
   let useJsonSchema = true
 
-  async function call(req: ChatRequest): Promise<ChatResponse> {
+  async function call(req: ChatRequest, toolRetried = false): Promise<ChatResponse> {
     const body: Record<string, unknown> = {
       model: opts.model,
       messages: req.messages,
@@ -85,11 +85,15 @@ export function groqClient(opts: GroqOptions): ModelClient {
       // Retry once without optional features some models don't accept.
       if (res.status === 400 && sendReasoning && /reasoning_effort/i.test(text)) {
         sendReasoning = false
-        return call(req)
+        return call(req, toolRetried)
+      }
+      // The model sent tool arguments Groq couldn't validate. Sampling again usually fixes it.
+      if (res.status === 400 && !toolRetried && /tool_use_failed/i.test(text)) {
+        return call(req, true)
       }
       if (res.status === 400 && req.jsonSchema && useJsonSchema && /response_format|json_schema/i.test(text)) {
         useJsonSchema = false
-        return call(req)
+        return call(req, toolRetried)
       }
       throw new ModelError(`AI provider error ${res.status}`)
     }
