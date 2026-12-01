@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Task } from '../types'
-import { UNASSIGNED, completeTask, filterTasks, reopenTask, sortTasks, taskStats } from './tasks'
+import type { Task } from '../types.js'
+import { UNASSIGNED, completeTask, filterTasks, reopenTask, sortTasks, taskStats } from './tasks.js'
 
 const t = (o: Partial<Task> = {}): Task => ({
   id: 'x',

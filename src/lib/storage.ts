@@ -76,3 +76,32 @@ export function migrateLegacyKeys(store: KeyValueStore): void {
     return
   }
 }
+
+// ---- Small preferences (which workspace is open, one-time tokens) ----
+
+export function getPref(key: string, store: KeyValueStore = defaultStore()): string | null {
+  try {
+    return store.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function setPref(key: string, value: string | null, store: KeyValueStore = defaultStore()): void {
+  try {
+    if (value === null) store.removeItem(key)
+    else store.setItem(key, value)
+  } catch {
+    // ignore
+  }
+}
+
+/** sessionStorage (cleared when the tab closes), with an in-memory fallback. */
+export function sessionStore(): KeyValueStore {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) return window.sessionStorage
+  } catch {
+    // fall through
+  }
+  return memoryStore()
+}

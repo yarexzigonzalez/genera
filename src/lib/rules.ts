@@ -3,7 +3,7 @@
  * Auto task ids are `${rule}:${accountId}:${accessEntryId}` (with "-" for none),
  * so a task keeps its identity (and its progress) every time the checklist is regenerated.
  */
-import type { AccessEntry, Account, Category, ClubData, Priority, Task, TaskCategory } from '../types'
+import type { AccessEntry, Account, Category, ClubData, Priority, Task, TaskCategory } from '../types.js'
 
 export type RuleKey =
   | 'confirm-owner'

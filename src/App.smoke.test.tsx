@@ -18,7 +18,7 @@ function render(path: string, data: ClubData) {
   )
 }
 
-const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/nope']
+const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/signin', '/nope']
 
 describe('pages render', () => {
   it.each(ROUTES)('%s with demo data', (path) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GUIDE, searchGuide } from './guide'
+import { GUIDE, searchGuide } from './guide.js'
 
 describe('searchGuide', () => {
   it('finds the right section for common questions', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEGACY_STORAGE_KEYS, STORAGE_KEY, clearRaw, loadRaw, memoryStore, saveRaw } from './storage'
+import { LEGACY_STORAGE_KEYS, STORAGE_KEY, clearRaw, loadRaw, memoryStore, saveRaw } from './storage.js'
 
 describe('storage', () => {
   it('returns null when nothing is saved', () => {

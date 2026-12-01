@@ -1,5 +1,5 @@
-import type { Priority, Task, TaskStatus } from '../types'
-import { SECRET_WARNING, looksLikeSecret } from './data'
+import type { Priority, Task, TaskStatus } from '../types.js'
+import { SECRET_WARNING, looksLikeSecret } from './data.js'
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
 

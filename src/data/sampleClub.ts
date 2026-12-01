@@ -21,7 +21,7 @@ import type {
   ClubData,
   OfficerStatus,
   Task,
-} from '../types'
+} from '../types.js'
 
 interface SampleAccess {
   personOrRole: string

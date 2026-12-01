@@ -5,7 +5,7 @@ import {
   type Account,
   type ClubData,
   type Task,
-} from '../types'
+} from '../types.js'
 
 export function emptyData(): ClubData {
   return { version: 1, clubName: '', accounts: [], accessEntries: [], tasks: [] }
@@ -36,6 +36,9 @@ function oneOf<T extends string>(v: unknown, allowed: readonly T[], fallback: T)
   return typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fallback
 }
 
+/** Only present when true, so older data and exports stay unchanged. */
+const aiFlag = (v: Obj): { aiSuggested?: true } => (v.aiSuggested === true ? { aiSuggested: true } : {})
+
 function sanitizeAccount(v: Obj): Account | null {
   const id = str(v.id)
   const serviceName = str(v.serviceName).trim()
@@ -50,6 +53,7 @@ function sanitizeAccount(v: Obj): Account | null {
     incomingAccess: oneOf(v.incomingAccess, ['confirmed', 'unconfirmed'] as const, 'unconfirmed'),
     recoveryStatus: oneOf(v.recoveryStatus, ['current', 'former_officer', 'unknown'] as const, 'unknown'),
     notes: str(v.notes),
+    ...aiFlag(v),
   }
 }
 
@@ -65,6 +69,7 @@ function sanitizeAccess(v: Obj, accountIds: Set<string>): AccessEntry | null {
     officerStatus: oneOf(v.officerStatus, ['current', 'former'] as const, 'current'),
     accessReviewed: v.accessReviewed === true,
     decision: oneOf(v.decision, ['retain', 'remove', 'undecided'] as const, 'undecided'),
+    ...aiFlag(v),
   }
 }
 
@@ -86,6 +91,7 @@ function sanitizeTask(v: Obj): Task | null {
     verificationNote,
     completedDate: str(v.completedDate),
     source: oneOf(v.source, ['auto', 'manual'] as const, 'manual'),
+    ...aiFlag(v),
   }
 }
 

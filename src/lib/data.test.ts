@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { exportJson, looksLikeSecret, parseImport, sanitizeClubData, today } from './data'
-import { buildSampleData } from '../data/sampleClub'
+import { exportJson, looksLikeSecret, parseImport, sanitizeClubData, today } from './data.js'
+import { buildSampleData } from '../data/sampleClub.js'
 
 describe('sanitizeClubData', () => {
   it('rejects non-Genera input', () => {

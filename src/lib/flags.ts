@@ -1,5 +1,5 @@
-import type { AccessEntry, Account, Task } from '../types'
-import { makeTaskId } from './rules'
+import type { AccessEntry, Account, Task } from '../types.js'
+import { makeTaskId } from './rules.js'
 
 export const FLAG_KEYS = [
   'owner_unclear',

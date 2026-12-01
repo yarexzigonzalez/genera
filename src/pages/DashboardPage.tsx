@@ -1,5 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
+import { CreateClubCard } from '../components/ClubCloud'
 import StatCard from '../components/StatCard'
+import { LOCAL, useAuth } from '../lib/auth'
 import { Badge, Button, Card, PageHeader } from '../components/ui'
 import { accountFlags, matchesFlagFilter } from '../lib/flags'
 import { useStore } from '../lib/store'
@@ -41,6 +43,21 @@ function StartHere() {
   )
 }
 
+/** Signed in but working in the browser-only demo: offer to move to the cloud. */
+function CloudPrompt() {
+  const auth = useAuth()
+  if (!auth.user || auth.workspace !== LOCAL) return null
+  if (auth.clubs.length === 0) return <CreateClubCard />
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <span className="text-soft">You're viewing the demo saved in this browser.</span>
+      <Button variant="primary" onClick={() => auth.setWorkspace(auth.clubs[0].id)}>
+        Open {auth.clubs[0].name}
+      </Button>
+    </Card>
+  )
+}
+
 export default function DashboardPage() {
   const { data } = useStore()
   const flagsByAccount = data.accounts.map((a) => accountFlags(a, data.accessEntries, data.tasks))
@@ -55,6 +72,8 @@ export default function DashboardPage() {
         title={data.clubName ? `${data.clubName} handover` : 'Dashboard'}
         intro="An overview of what you've mapped and what's left. Everything here is based on what you and your officers entered."
       />
+
+      <CloudPrompt />
 
       {data.accounts.length === 0 ? (
         <StartHere />

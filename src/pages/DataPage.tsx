@@ -1,13 +1,16 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import ClubCloud from '../components/ClubCloud'
 import { Button, Card, Field, PageHeader, inputClass } from '../components/ui'
 import { SECRET_WARNING, exportJson, looksLikeSecret, parseImport, today } from '../lib/data'
 import { useStore } from '../lib/store'
 
 export default function DataPage() {
-  const { data, setClubName, loadDemo, resetAll, replaceAll } = useStore()
+  const { data, isCloud, setClubName, loadDemo, resetAll, replaceAll } = useStore()
+  const where = isCloud ? 'this cloud club' : 'this browser'
   const [name, setName] = useState(data.clubName)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  useEffect(() => setName(data.clubName), [data.clubName])
   const hasData = data.accounts.length > 0 || data.tasks.some((t) => t.status === 'done' || t.source === 'manual')
 
   function saveName() {
@@ -33,9 +36,8 @@ export default function DataPage() {
     if (!file) return
     const res = parseImport(await file.text())
     if (!res.ok) return setMessage({ tone: 'error', text: res.error })
-    if (hasData && !window.confirm('Replace ALL current data in this browser with the imported file?')) return
+    if (hasData && !window.confirm(`Replace ALL current data in ${where} with the imported file?`)) return
     replaceAll(res.data)
-    setName(res.data.clubName)
     setMessage({
       tone: 'ok',
       text: `Imported ${res.data.accounts.length} accounts, ${res.data.accessEntries.length} access entries, and ${res.data.tasks.length} tasks.`,
@@ -45,14 +47,12 @@ export default function DataPage() {
   function demo() {
     if (hasData && !window.confirm('Replace your current data with the Westbrook Robotics Club demo?')) return
     loadDemo()
-    setName('Westbrook Robotics Club')
     setMessage({ tone: 'ok', text: 'Demo data loaded. Explore the dashboard, accounts, and checklist.' })
   }
 
   function reset() {
-    if (!window.confirm('Delete ALL accounts, access entries, and checklist progress from this browser? This cannot be undone. Export first if you want a backup.')) return
+    if (!window.confirm(`Delete ALL accounts, access entries, and checklist progress from ${where}? This cannot be undone. Export first if you want a backup.`)) return
     resetAll()
-    setName('')
     setMessage({ tone: 'ok', text: 'All data was deleted from this browser.' })
   }
 
@@ -60,13 +60,19 @@ export default function DataPage() {
     <div className="space-y-6">
       <PageHeader
         title="Your data"
-        intro="Genera saves everything in this browser only. Nothing is sent to a server. To share with another officer or move to another computer, export a file and import it there."
+        intro={
+          isCloud
+            ? 'This club is saved to the cloud. Every officer in it sees the same data. You can still export a JSON backup at any time.'
+            : 'Without signing in, Genera saves everything in this browser only. Export a file to back it up or move it to another computer.'
+        }
       />
       {message && (
         <p role="status" className={`rounded-md px-3 py-2 text-sm ${message.tone === 'ok' ? 'bg-ok/10 text-ok' : 'bg-danger/10 text-danger'}`}>
           {message.text}
         </p>
       )}
+
+      <ClubCloud />
 
       <Card className="p-5">
         <Field label="Club name" hint="Shown on the dashboard and the printed report.">
@@ -88,7 +94,7 @@ export default function DataPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold">Import</h2>
-            <p className="text-sm text-soft">Load a Genera JSON export. This replaces what's in this browser.</p>
+            <p className="text-sm text-soft">Load a Genera JSON export. This replaces what's in {where}.</p>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={importData} />
           <Button onClick={() => fileRef.current?.click()}>Import JSON…</Button>
@@ -103,7 +109,7 @@ export default function DataPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold text-danger">Reset all data</h2>
-            <p className="text-sm text-soft">Permanently delete everything Genera saved in this browser.</p>
+            <p className="text-sm text-soft">Permanently delete every account, access entry, and task in {where}.</p>
           </div>
           <Button variant="danger" onClick={reset}>
             Reset all data
