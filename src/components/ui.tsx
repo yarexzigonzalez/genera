@@ -136,7 +136,7 @@ export function PageHeader({ title, intro, actions }: { title: string; intro?: R
 export function NoSecretsNote({ className = '' }: { className?: string }) {
   return (
     <p className={`rounded-md bg-indigo-50 px-3 py-2 text-xs text-indigo-800 ${className}`}>
-      🔒 ClubSec never stores passwords or recovery codes. Don't type them anywhere in this app.
+      🔒 Genera never stores passwords or recovery codes. Don't type them anywhere in this app.
     </p>
   )
 }

@@ -3,7 +3,7 @@ import { exportJson, looksLikeSecret, parseImport, sanitizeClubData, today } fro
 import { buildSampleData } from '../data/sampleClub'
 
 describe('sanitizeClubData', () => {
-  it('rejects non-ClubSec input', () => {
+  it('rejects non-Genera input', () => {
     expect(sanitizeClubData(null).ok).toBe(false)
     expect(sanitizeClubData({ accounts: [] }).ok).toBe(false)
   })

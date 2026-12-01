@@ -97,7 +97,7 @@ function dedupe<T extends { id: string }>(items: T[]): T[] {
 export type ParseResult = { ok: true; data: ClubData } | { ok: false; error: string }
 
 export function sanitizeClubData(raw: unknown): ParseResult {
-  if (!isObj(raw)) return { ok: false, error: 'This file is not a ClubSec export.' }
+  if (!isObj(raw)) return { ok: false, error: 'This file is not a Genera export.' }
   if (!Array.isArray(raw.accounts) || !Array.isArray(raw.accessEntries) || !Array.isArray(raw.tasks)) {
     return { ok: false, error: 'This file is missing accounts, access entries, or tasks.' }
   }
@@ -122,7 +122,7 @@ export function parseImport(text: string): ParseResult {
 
 /**
  * Rough check for text that looks like someone pasted a password or code.
- * ClubSec refuses to save such text. It's a guardrail, not a guarantee.
+ * Genera refuses to save such text. It's a guardrail, not a guarantee.
  */
 const SECRET_PATTERN =
   /\b(password|passwd|pwd|passcode|pin|recovery code|backup codes?|2fa code|verification code|security answer)\s*(is|[:=])/i
@@ -132,7 +132,7 @@ export function looksLikeSecret(text: string): boolean {
 }
 
 export const SECRET_WARNING =
-  'This looks like it might contain a password or code. ClubSec never stores passwords or recovery codes — please remove it.'
+  'This looks like it might contain a password or code. Genera never stores passwords or recovery codes — please remove it.'
 
 export function exportJson(data: ClubData): string {
   return JSON.stringify(data, null, 2)

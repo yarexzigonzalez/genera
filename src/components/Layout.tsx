@@ -15,7 +15,7 @@ export default function Layout() {
         <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
           <NavLink to="/" className="flex items-center gap-2 font-bold text-lg text-indigo-700">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            ClubSec
+            Genera
           </NavLink>
           <nav className="flex flex-wrap gap-1">
             {links.map((l) => (
@@ -40,7 +40,7 @@ export default function Layout() {
       </main>
       <footer className="no-print border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-3 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1 justify-between">
-          <span>🔒 ClubSec never stores passwords or recovery codes.</span>
+          <span>🔒 Genera never stores passwords or recovery codes.</span>
           <span>Your data stays in this browser only. Use Data → Export to back it up.</span>
         </div>
       </footer>

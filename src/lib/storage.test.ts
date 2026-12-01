@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STORAGE_KEY, clearRaw, loadRaw, memoryStore, saveRaw } from './storage'
+import { LEGACY_STORAGE_KEYS, STORAGE_KEY, clearRaw, loadRaw, memoryStore, saveRaw } from './storage'
 
 describe('storage', () => {
   it('returns null when nothing is saved', () => {
@@ -23,5 +23,20 @@ describe('storage', () => {
     saveRaw({ a: 1 }, store)
     clearRaw(store)
     expect(loadRaw(store)).toBeNull()
+  })
+
+  it('moves data saved under the old ClubSec key to the Genera key', () => {
+    const store = memoryStore()
+    store.setItem(LEGACY_STORAGE_KEYS[0], JSON.stringify({ a: 1 }))
+    expect(loadRaw(store)).toEqual({ a: 1 })
+    expect(store.getItem(STORAGE_KEY)).toBe(JSON.stringify({ a: 1 }))
+    expect(store.getItem(LEGACY_STORAGE_KEYS[0])).toBeNull()
+  })
+
+  it('never overwrites newer Genera data with old data', () => {
+    const store = memoryStore()
+    store.setItem(STORAGE_KEY, JSON.stringify({ new: true }))
+    store.setItem(LEGACY_STORAGE_KEYS[0], JSON.stringify({ old: true }))
+    expect(loadRaw(store)).toEqual({ new: true })
   })
 })

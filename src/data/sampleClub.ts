@@ -256,7 +256,7 @@ export const sampleTasks: Task[] = [
   },
 ]
 
-/** Converts the easy-to-edit format above into ClubSec's data model. The app adds the rest of the checklist from its rules. */
+/** Converts the easy-to-edit format above into Genera's data model. The app adds the rest of the checklist from its rules. */
 export function buildSampleData(): ClubData {
   const accounts: Account[] = []
   const accessEntries: ClubData['accessEntries'] = []

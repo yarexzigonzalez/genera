@@ -11,14 +11,14 @@ function StartHere() {
   const steps = [
     ['List your club accounts', 'Email, shared drives, social media, website, payment apps, chat servers… anything the club logs in to.'],
     ['Write down who has access', 'For each account, list every person or role who can log in, including former officers.'],
-    ['Work through the checklist', 'ClubSec turns gaps into tasks. Mark each one done only after a person confirms it, and note how.'],
+    ['Work through the checklist', 'Genera turns gaps into tasks. Mark each one done only after a person confirms it, and note how.'],
     ['Print the handover report', 'Save it as a PDF and keep it with your club records.'],
   ]
   return (
     <Card className="p-6">
       <h2 className="text-xl font-semibold">Start here</h2>
       <p className="mt-1 text-sm text-slate-600">
-        ClubSec helps an incoming leader find out who controls the club's accounts and hand them over properly. It takes about 30 minutes.
+        Genera helps an incoming leader find out who controls the club's accounts and hand them over properly. It takes about 30 minutes.
       </p>
       <ol className="mt-4 space-y-3">
         {steps.map(([title, body], i) => (

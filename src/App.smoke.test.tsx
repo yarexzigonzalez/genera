@@ -23,7 +23,7 @@ const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagr
 describe('pages render', () => {
   it.each(ROUTES)('%s with demo data', (path) => {
     const html = render(path, buildSampleData())
-    expect(html).toContain('ClubSec never stores passwords or recovery codes')
+    expect(html).toContain('Genera never stores passwords or recovery codes')
   })
 
   it.each(ROUTES)('%s with no data', (path) => {

@@ -159,7 +159,7 @@ export default function AccountsPage() {
         )}
       </Card>
       <p className="mt-2 text-xs text-slate-500">
-        Showing {rows.length} of {data.accounts.length} accounts. Flags come from what you entered; ClubSec doesn't connect to or check these services.
+        Showing {rows.length} of {data.accounts.length} accounts. Flags come from what you entered; Genera doesn't connect to or check these services.
       </p>
 
       {editing && (

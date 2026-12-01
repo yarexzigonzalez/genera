@@ -43,10 +43,10 @@ export default function ReportPage() {
       <article className="rounded-lg border border-slate-200 bg-white p-6 print:border-0 print:p-0">
         <header>
           <h1 className="text-2xl font-bold">{data.clubName || 'Club'} – Account handover report</h1>
-          <p className="text-slate-600">Generated {today()} with ClubSec</p>
+          <p className="text-slate-600">Generated {today()} with Genera</p>
           <p className="mt-3 rounded-md border border-slate-300 bg-slate-50 p-3 text-xs text-slate-700">
-            This report lists what club officers entered and confirmed in ClubSec. "Done" means a person marked the task complete and
-            wrote how they checked it. ClubSec did not log in to, test, or change any of these accounts. ClubSec never stores passwords
+            This report lists what club officers entered and confirmed in Genera. "Done" means a person marked the task complete and
+            wrote how they checked it. Genera did not log in to, test, or change any of these accounts. Genera never stores passwords
             or recovery codes.
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

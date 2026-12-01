@@ -21,7 +21,7 @@ export default function DataPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `clubsec-export-${today()}.json`
+    a.download = `genera-export-${today()}.json`
     a.click()
     URL.revokeObjectURL(url)
     setMessage({ tone: 'ok', text: 'Export downloaded. Keep it somewhere your officers can find it.' })
@@ -60,7 +60,7 @@ export default function DataPage() {
     <div className="space-y-6">
       <PageHeader
         title="Your data"
-        intro="ClubSec saves everything in this browser only. Nothing is sent to a server. To share with another officer or move to another computer, export a file and import it there."
+        intro="Genera saves everything in this browser only. Nothing is sent to a server. To share with another officer or move to another computer, export a file and import it there."
       />
       {message && (
         <p role="status" className={`rounded-md px-3 py-2 text-sm ${message.tone === 'ok' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
@@ -89,7 +89,7 @@ export default function DataPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold">Import</h2>
-            <p className="text-sm text-slate-600">Load a ClubSec JSON export. This replaces what's in this browser.</p>
+            <p className="text-sm text-slate-600">Load a Genera JSON export. This replaces what's in this browser.</p>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={importData} />
           <Button onClick={() => fileRef.current?.click()}>Import JSON…</Button>
@@ -97,14 +97,14 @@ export default function DataPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold">Load demo data</h2>
-            <p className="text-sm text-slate-600">Fill ClubSec with the fictional Westbrook Robotics Club to see how it works.</p>
+            <p className="text-sm text-slate-600">Fill Genera with the fictional Westbrook Robotics Club to see how it works.</p>
           </div>
           <Button onClick={demo}>Load demo data</Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold text-red-700">Reset all data</h2>
-            <p className="text-sm text-slate-600">Permanently delete everything ClubSec saved in this browser.</p>
+            <p className="text-sm text-slate-600">Permanently delete everything Genera saved in this browser.</p>
           </div>
           <Button variant="danger" onClick={reset}>
             Reset all data

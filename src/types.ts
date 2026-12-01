@@ -1,4 +1,4 @@
-// Core ClubSec data model. Note: there are deliberately NO fields for
+// Core Genera data model. Note: there are deliberately NO fields for
 // passwords, recovery codes, recovery emails/phones, or any other secret.
 
 export const CATEGORIES = [

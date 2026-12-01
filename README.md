@@ -1,16 +1,16 @@
-# ClubSec
+# Genera
 
-ClubSec helps an incoming student club leader take over the club's online accounts:
+Genera helps an incoming student club leader take over the club's online accounts:
 
 1. **List the club's accounts** (email, shared drive, social media, website, payment apps, chat servers…).
 2. **Map who has access** to each one, including former officers.
 3. **Spot gaps:** missing or unclear owners, accounts owned by former officers, unconfirmed logins, outdated recovery contacts, and former officers who still have access.
-4. **Work through a handover checklist.** ClubSec creates the checklist from the gaps it finds. A task is only "done" when a person confirms it and writes down how.
+4. **Work through a handover checklist.** Genera creates the checklist from the gaps it finds. A task is only "done" when a person confirms it and writes down how.
 5. **Print a handover report** (or save it as a PDF) for the club's records.
 
-> 🔒 **ClubSec never stores passwords or recovery codes.** It has no fields for them. Text that looks like a password or code is refused, and fields not in the data model are dropped on import.
+> 🔒 **Genera never stores passwords or recovery codes.** It has no fields for them. Text that looks like a password or code is refused, and fields not in the data model are dropped on import.
 
-ClubSec doesn't connect to, log in to, or check any service. Everything it shows comes from what officers typed in.
+Genera doesn't connect to, log in to, or check any service. Everything it shows comes from what officers typed in.
 
 ## Tech stack
 
@@ -94,7 +94,7 @@ Task ids are `rule:accountId:accessEntryId` (with `-` for none), so a task keeps
 
 ## Design notes
 
-A few choices we made about how ClubSec behaves:
+A few choices we made about how Genera behaves:
 
 - **The checklist stays in sync automatically.** It updates whenever an account or access entry changes, so there's no "Regenerate" button. Each task keeps its status, assignee, note, and date. When an issue gets fixed, its task disappears only if it's still to-do, so completed work always stays on record. Tasks you add yourself are never removed.
 - **No duplicate review tasks.** Former officers already get a "Review and remove…" or "Confirm … was removed" task, so we don't also add a plain "Review {person}'s access" task for them.
@@ -111,7 +111,7 @@ A few choices we made about how ClubSec behaves:
 ## Limitations
 
 - **Data lives in a single browser.** Clearing site data, using a private window, or switching devices loses it. Export a JSON backup regularly, and use export/import to share with another officer. There's no multi-user editing or sync.
-- **Nothing is verified automatically.** ClubSec doesn't connect to Google, Instagram, Venmo, or any other service. Flags and "done" marks only reflect what people entered. The report doesn't mean an account is secure.
+- **Nothing is verified automatically.** Genera doesn't connect to Google, Instagram, Venmo, or any other service. Flags and "done" marks only reflect what people entered. The report doesn't mean an account is secure.
 - **No login or access control.** Anyone using the browser can see and change the data. Don't use a shared or public computer.
 - The secret guard is a pattern check and can be worked around. Officers still need to avoid typing secrets.
 - No undo, other than Reopen for tasks. Deletes ask for confirmation first.

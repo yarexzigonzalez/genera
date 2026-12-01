@@ -47,7 +47,7 @@ export default function ChecklistPage() {
     <div>
       <PageHeader
         title="Handover checklist"
-        intro="ClubSec builds this list from your accounts and access map, and updates it as you make changes. A task only counts as done when someone confirms it and writes down how."
+        intro="Genera builds this list from your accounts and access map, and updates it as you make changes. A task only counts as done when someone confirms it and writes down how."
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
             + Add task
