@@ -1,129 +1,211 @@
 # Genera
 
-Genera helps an incoming student club leader take over the club's online accounts:
+**Genera – pass your club's accounts to the next generation of leaders.**
 
-1. **List the club's accounts** (email, shared drive, social media, website, payment apps, chat servers…).
+Every year, student clubs lose access to their own Instagram, Venmo, Google Drive, and website because the person who set them up graduated. Genera helps an incoming leader take over properly:
+
+1. **List the club's accounts:** email, shared drives, social media, website, payment apps, chat servers.
 2. **Map who has access** to each one, including former officers.
-3. **Spot gaps:** missing or unclear owners, accounts owned by former officers, unconfirmed logins, outdated recovery contacts, and former officers who still have access.
-4. **Work through a handover checklist.** Genera creates the checklist from the gaps it finds. A task is only "done" when a person confirms it and writes down how.
-5. **Print a handover report** (or save it as a PDF) for the club's records.
+3. **Spot gaps:** unclear owners, accounts owned by former officers, unconfirmed logins, outdated recovery contacts, and former officers who still have access.
+4. **Work through a handover checklist** that Genera builds from those gaps. A task is only "done" when a person confirms it and writes down how.
+5. **Ask the Genera AI agent** what to fix first. It looks up your club's data with tools, explains the gaps, and proposes changes that an officer approves.
+6. **Print a handover report** for the club's records.
 
-> 🔒 **Genera never stores passwords or recovery codes.** It has no fields for them. Text that looks like a password or code is refused, and fields not in the data model are dropped on import.
+> 🔒 **Genera never stores passwords or recovery codes.** There are no fields for them, text that looks like one is refused, and nothing secret-looking is ever sent to the AI.
 
-Genera doesn't connect to, log in to, or check any service. Everything it shows comes from what officers typed in.
+Genera doesn't log in to or check any outside service. Flags and "done" marks reflect what officers entered and confirmed.
+
+Live site: https://genera-club.vercel.app
+
+## Features
+
+- **Demo mode, no account needed.** "Try the demo" loads the fictional Westbrook Robotics Club and saves to this browser only.
+- **Google sign-in and cloud clubs** (Supabase). Officers share a club by email invite, and row-level security keeps each club private to its members.
+- **Rules engine** (`src/lib/rules.ts`, `src/lib/flags.ts`): pure, unit-tested functions that turn accounts and access into flags and checklist tasks.
+- **Genera AI agent**, a real tool-calling agent (details below).
+- **Smart Intake:** paste messy handover notes and get structured accounts to review. Secrets are removed first.
+- **Printable report**, JSON export/import, a "?" help guide, and layouts for phones and large screens. The dark brand colors are checked against WCAG AA contrast in tests.
+
+## The Genera AI agent
+
+The agent is more than a chatbot. When an officer asks something, the model **decides which tools to call**, the server runs them on that officer's club data, the results go back to the model, and this repeats (up to 4 steps) until it can answer.
+
+```
+Officer asks ─▶ /api/agent (Vercel function)
+                  • verifies the Supabase session, AI opt-in, and human check
+                  • enforces daily limits, scrubs secrets, runs the prompt-injection check
+                  • loop (≤ 4 steps): Groq model picks tools ─▶ server runs them on the
+                    officer's own data (queried AS that officer, so RLS applies) ─▶ results back
+                ◀─ streams steps, proposal cards, and the answer to the panel
+```
+
+| Tool | Kind | What it does |
+|---|---|---|
+| `list_accounts` | read | Accounts with their flags, filterable by flag or category |
+| `get_account` | read | One account's details, access list, flags (with the rule that raised each), and open tasks |
+| `list_tasks` | read | Checklist tasks by status, priority, account, or assignee |
+| `search_app_guide` | read | Searches the same how-to content as the "?" help popup |
+| `show_in_app` | read | Takes the officer to a page and highlights a button or section |
+| `propose_tasks` | proposes | New tasks the rules don't cover. Duplicates of existing tasks are skipped |
+| `propose_access_change` | proposes | e.g. mark Leo Park's Instagram access as "Remove" |
+| `propose_account_update` | proposes | e.g. set Linktree's owner to "Social Media Chair" |
+
+**Officers stay in control.**
+- Action tools only create **proposal cards**. Nothing changes until an officer clicks **Approve**, and approved items get a "Suggested by Genera" badge.
+- The agent can't mark tasks done, can't delete anything, and has no tool that touches secrets.
+- Club text (notes, purpose fields, pasted notes) is wrapped as untrusted data, never treated as instructions.
+- A prompt-injection pre-filter (Llama Prompt Guard 2) checks what the officer types. A high score shows a warning and limits the agent to read-only tools for that question. It doesn't hard-block, because security words like "password" and "admin" trigger it often.
+- Answers that claim something "is secure" get a correction attached. Every AI answer is labelled "AI-generated – double-check."
+
+**Smart Intake** uses a strict JSON schema. The model's output is re-validated, secret-looking values are dropped, and the results are shown as a review list. Accounts the club already has only get new people added.
+
+**Explain** links on every flag work in demo mode too, using built-in plain-language guidance. Signed in, they use the AI for an explanation specific to that account.
+
+### What data is sent to Groq, and why
+
+The AI runs on [Groq](https://groq.com)'s free tier. AI is **opt-in**: the first time an officer opens "Ask Genera", it explains the following and asks them to agree.
+
+- **Sent:** the officer's question, plus the club information the agent looks up to answer it: account names, categories, purposes, who is responsible, statuses, people/roles with access, task titles, and account notes. For Smart Intake, the pasted notes.
+- **Removed first:** lines that look like passwords or codes, in the browser and again on the server. Smart Intake also removes email addresses and phone numbers.
+- **Why:** the model needs the facts to give answers about *your* club instead of generic advice.
+- **Never sent:** passwords, recovery codes, or recovery contacts. Genera doesn't store them in the first place.
+
+### Models and limits
+
+| Use | Model (Groq) |
+|---|---|
+| Main agent (tool calling) | `openai/gpt-oss-120b` |
+| Smart Intake and "Explain this flag" | `openai/gpt-oss-20b` |
+| Prompt-injection pre-filter | `meta-llama/llama-prompt-guard-2-86m` |
+
+Groq's free tier allows about 8K tokens per minute per model, which is the real bottleneck. Genera stays inside it:
+- small summaries from tools instead of raw rows, and at most 4 steps per question
+- daily caps per officer and for the whole app (6/20 agent questions; 15/50 explains and intakes), stored in Supabase
+- size limits on input and output
+
+If a cap is reached or Groq returns a 429, the panel falls back to non-AI guidance from the rules engine, so it never shows a dead box. Limits are in `server/agent/limits.ts`.
 
 ## Tech stack
 
-Vite + React 19 + TypeScript, Tailwind CSS v4, React Router, Vitest. There's no backend and no login. Data lives in the browser's `localStorage`.
-
-## Setup and run
-
-You need Node.js 20 or newer.
-
-```bash
-npm install
-npm run dev        # start the dev server at http://localhost:5173
-npm test           # run the unit and render tests once
-npm run build      # type-check and build into dist/
-npm run preview    # serve the production build locally
-```
-
-To try it quickly, open the app and click **Try it with demo data** (or go to **Data → Load demo data**).
-
-## Deploy to Vercel
-
-The repo is ready to deploy as is. `vercel.json` sends every route to `index.html`, so links like `/accounts/gmail` work when the page is reloaded.
-
-**From the Vercel website:**
-
-1. Push this repo to GitHub.
-2. In Vercel, click **Add New… → Project** and import the repo.
-3. Vercel detects **Vite**. Keep the defaults: build command `npm run build`, output directory `dist`.
-4. Click **Deploy**.
-
-**From the command line:**
-
-```bash
-npm i -g vercel
-vercel          # first time: answer the prompts and accept the Vite defaults
-vercel --prod   # deploy to production
-```
-
-No environment variables are needed.
-
-## Project layout
+Vite + React 19 + TypeScript, Tailwind CSS v4, React Router, Supabase (Postgres, Auth, row-level security), Vercel Functions (`/api`), Groq, Cloudflare Turnstile, Vitest, PGlite.
 
 ```
 src/
-  types.ts              Data model (Account, AccessEntry, Task) and plain-language labels
-  lib/storage.ts        The ONLY module that touches localStorage (swap it out for a backend later)
-  lib/data.ts           Validation for saved and imported data, secret-text guard, id and date helpers
-  lib/rules.ts          Checklist rules: generateTasks / mergeTasks / syncTasks (pure functions)
-  lib/flags.ts          Account gap flags and filters
-  lib/tasks.ts          Mark-done validation, filtering, sorting, progress stats
-  lib/store.tsx         React context: holds the data, re-syncs the checklist after each change, saves
-  data/sampleClub.ts    Demo data for the fictional Westbrook Robotics Club (meant to be edited by hand)
-  pages/                Dashboard, Accounts, Account detail, Checklist, Report, Data
-  components/           Forms, dialogs, the access map, and shared UI pieces
+  types.ts                 Data model (Account, AccessEntry, Task) — no fields for secrets
+  lib/rules.ts, flags.ts   Rules engine: checklist tasks, flags, and plain-language explanations
+  lib/storage.ts           The only module that touches browser storage (demo mode)
+  lib/store.tsx            App state; saves to this browser or syncs a cloud club by diff
+  lib/auth.tsx             Google sign-in, clubs, invites, human check
+  lib/cloud/               Row mapping, diffs, and Supabase reads/writes
+  lib/agent/               Shared agent types, proposal approval, panel state
+  lib/guide.ts             How-to content (help popup + the agent's search_app_guide)
+  components/agent/        Ask Genera panel
+  data/sampleClub.ts       Demo data (fictional; edit by hand)
+api/
+  agent.ts                 POST /api/agent — the agent (streams NDJSON)
+  verify-human.ts          POST /api/verify-human — server-side Turnstile check
+server/
+  agent/                   Tools, loop, Groq client, prompt guard, Smart Intake, fallbacks, limits
+  supabase.ts, http.ts     Session checks and helpers for the functions
+supabase/
+  migrations/              Schema, grants, and RLS policies
+  rls.test.ts              RLS tests on real Postgres (PGlite)
+  integration.test.ts      Optional end-to-end tests against a real Supabase
 ```
 
-### Editing the sample data
+## Run it locally
 
-`src/data/sampleClub.ts` uses a nested format: each account lists its own `access` entries, and the allowed values are written in comments next to each field. Copy a block to add an account. TypeScript reports a typo in a value when you run `npm run build`. `sampleTasks` at the bottom lists the demo's already-completed tasks. Use fictional names only.
+You need Node.js 20+.
 
-## Checklist rules
+```bash
+npm install
+cp .env.example .env.local   # fill in the values (see below); .env.local is gitignored
+npm run dev                  # http://localhost:5173 — also serves /api locally
+npm test                     # unit, render, RLS, and agent tests
+npm run build                # type-check and build
+```
 
-| When… | Task | Priority |
+Without any `.env.local`, Genera runs as the local-only demo: sign-in and the agent are hidden, and everything else works.
+
+### Environment variables
+
+| Name | Where it's used | Secret? |
 |---|---|---|
-| Ownership is unclear | Confirm who owns {service} | High |
-| A former officer owns it | Transfer ownership of {service} to a current officer | High |
-| Incoming access is unconfirmed | Confirm incoming leader can log in to {service} | Medium |
-| Recovery contact belongs to a former officer or is unknown | Update recovery contact for {service} | High |
-| A former officer's access is set to "keep" or "not decided" | Review and remove {person}'s access to {service} | High |
-| A former officer's access is set to "remove" | Confirm {person} was removed from {service} | High |
-| An access entry hasn't been reviewed | Review {person}'s access to {service} | Medium |
-| Category is Email, Social Media, or Finance/Payments | Confirm who holds 2-step verification for {service} | High |
-| Category is Storage/Files | Confirm shared files/folders for {service} are owned by a club account | Medium |
-| Category is Storage/Files | Move club files out of graduating officers' personal/school accounts | High |
-| Category is Storage/Files | Mark sensitive files (e.g. past applicant notes) and limit who can see them | Medium |
-| Always | Record who checked each task and when; Collect handover notes from outgoing officers | Low |
+| `VITE_SUPABASE_URL` | browser + functions | no |
+| `VITE_SUPABASE_ANON_KEY` | browser + functions (Supabase publishable key) | no, but protected by RLS |
+| `VITE_TURNSTILE_SITE_KEY` | browser | no |
+| `GROQ_API_KEY` | `/api/agent` only | **yes** |
+| `SUPABASE_SERVICE_ROLE_KEY` | `/api` only: the AI usage counter and recording a passed human check | **yes** |
+| `TURNSTILE_SECRET_KEY` | `/api/verify-human` only | **yes** |
 
-The 2-step verification and file rules are based on a survey we ran with student club officers.
+Secrets never start with `VITE_`, so Vite never puts them in the browser bundle. The service-role key is **never** used by agent tools. They query as the signed-in officer.
 
-Task ids are `rule:accountId:accessEntryId` (with `-` for none), so a task keeps its progress every time the checklist is regenerated.
+## Setting up the cloud features
 
-## Design notes
+1. **Database.** In Supabase, open **SQL Editor → New query**, paste the whole of `supabase/migrations/20261130000001_genera_init.sql`, and click **Run**. Alternatively, with the Supabase CLI: `supabase link` then `supabase db push`.
+2. **Google sign-in.**
+   - In Google Cloud, create an OAuth client of type **Web application**.
+     - Authorized JavaScript origins: `https://genera-club.vercel.app` and `http://localhost:5173`.
+     - Authorized redirect URI: `https://<your-project-ref>.supabase.co/auth/v1/callback`.
+   - Paste the client ID and secret into Supabase under **Authentication → Providers → Google**.
+3. **Redirect URLs.** In Supabase **Authentication → URL Configuration**:
+   - Set the Site URL to `https://genera-club.vercel.app`.
+   - Add these redirect URLs: `https://genera-club.vercel.app/**`, `http://localhost:5173/**`, and `https://genera-club-*.vercel.app/**` (for preview deployments).
+4. **Turnstile.** In Cloudflare **Turnstile**, list every hostname the site runs on: `genera-club.vercel.app`, `localhost`, and any preview hostname you test on.
+5. **Vercel.** Add the six environment variables for Production and Preview, then redeploy.
 
-A few choices we made about how Genera behaves:
+Free Supabase projects pause after about a week without activity. Open the app a day before a demo so it's awake.
 
-- **The checklist stays in sync automatically.** It updates whenever an account or access entry changes, so there's no "Regenerate" button. Each task keeps its status, assignee, note, and date. When an issue gets fixed, its task disappears only if it's still to-do, so completed work always stays on record. Tasks you add yourself are never removed.
-- **No duplicate review tasks.** Former officers already get a "Review and remove…" or "Confirm … was removed" task, so we don't also add a plain "Review {person}'s access" task for them.
-- **Deciding to remove someone isn't the same as removing them.** Setting a former officer's decision to "Remove access" replaces their "Review and remove…" task with "Confirm {person} was removed from {service}". The "Former officer still has access" flag stays until someone marks that task done with a verification note.
-- **A blank "Responsible" field counts as a missing owner** in the account flags.
-- **"Ownership problems"** on the dashboard counts accounts flagged *Missing/unclear owner* or *Former officer owns*.
-- **"Who checked it?"** in the mark-done dialog is saved as the task's assignee. Reopening a task sets it back to to-do, keeps the note, and clears the date.
-- **Deleting an account** removes its access entries and its open tasks. Completed tasks stay in the history.
-- **Secret guard.** Text like `password: …`, `PIN is …`, or `backup codes = …` is refused in every free-text field. It's a simple pattern check, so it won't catch everything.
-- **Import replaces everything** (after a confirmation) rather than merging. Unknown fields are dropped, and a "done" task with no verification note comes in as to-do.
-- **Data tools live on their own page.** Load demo, Reset, Export, and Import are on the **Data** page to keep the header simple. The dashboard's Start here guide also has a demo button.
-- **Club name** is set on the Data page and appears on the dashboard and the report.
+## Deploy
 
-## Limitations
-
-- **Data lives in a single browser.** Clearing site data, using a private window, or switching devices loses it. Export a JSON backup regularly, and use export/import to share with another officer. There's no multi-user editing or sync.
-- **Nothing is verified automatically.** Genera doesn't connect to Google, Instagram, Venmo, or any other service. Flags and "done" marks only reflect what people entered. The report doesn't mean an account is secure.
-- **No login or access control.** Anyone using the browser can see and change the data. Don't use a shared or public computer.
-- The secret guard is a pattern check and can be worked around. Officers still need to avoid typing secrets.
-- No undo, other than Reopen for tasks. Deletes ask for confirmation first.
-- On phones (under 640px) the Accounts list and access map show as stacked cards. The printable report keeps its tables and is meant for desktop or PDF.
-- English only. Accessibility was considered (labels, focus rings, keyboard Escape for dialogs) but hasn't been audited.
+The repo deploys to Vercel as is. `vercel.json` sends every non-API route to `index.html`, gives the functions a 60-second limit, and adds basic security headers. Pushing a branch creates a preview deployment, and merging to `main` deploys production.
 
 ## Testing
 
 `npm test` runs:
 
-- **Rules engine** (`src/lib/rules.test.ts`): every rule, stable ids, merge behaviour (keeps progress, drops fixed to-dos, keeps done and manual tasks, renames), idempotency, and the sample data.
-- **Flags, task helpers, data validation, storage**: unit tests.
-- **Render smoke tests** (`src/App.smoke.test.tsx`): every route renders with empty and demo data; the "Start here" guide appears when there's no data; dashboard filter links work; the report has all sections; no "you are secure" language.
+- **Rules engine and flags:** every rule, stable task IDs, and merge behavior.
+- **Row-level security** (`supabase/rls.test.ts`): runs the real migration in PGlite and checks, as different officers, that:
+  - you only see your own clubs
+  - signed-out visitors get nothing
+  - invites work only for the invited email
+  - a done task needs a verification note
+  - officers can't mark themselves human-verified
+  - the AI usage counter is server-only
+- **Agent** (`server/agent/*.test.ts`):
+  - every tool
+  - the agent loop with a fake model that returns scripted tool calls
+  - the step cap and read-only mode
+  - 429 and daily-cap fallbacks
+  - prompt-guard handling
+  - Smart Intake scrubbing and validation
+  - the Groq client request format
+- **Proposal approval:** approved items become to-do tasks or real edits, re-validated, never "done".
+- **Render smoke tests** for every page, and **contrast** checks for the brand colors.
 
-Clicks, dialogs, and printing aren't covered by automated tests yet. We test those by hand in the browser.
+**Against a real Supabase (optional):** run `npx supabase start`, then set `SUPABASE_IT_URL`, `SUPABASE_IT_ANON_KEY`, and `SUPABASE_IT_SERVICE_KEY` from `npx supabase status` and run `npm test`. This exercises the app's data code, invites, and `/api/verify-human` through the real API. Never point it at production.
+
+AI answers vary from run to run, so we spot-check the real model's answers by hand. Everything around the model is tested exactly.
+
+## Design notes
+
+- **The checklist stays in sync automatically.**
+  - It updates whenever an account or access entry changes.
+  - Tasks keep their status, assignee, note, and date.
+  - When an issue is fixed, its task disappears only if it's still to-do, so completed work stays on record.
+- **Deciding to remove someone isn't the same as removing them.** Setting a former officer to "Remove access" creates "Confirm {person} was removed from {service}". The flag stays until someone marks that done with a note.
+- **Done means verified, in the database too.** A task can't be saved as done without a verification note.
+- **Cloud saving is a diff.** After each change, only the rows that changed are written. If two officers edit the same item at once, the last save wins.
+- **Invites are by email.** Genera doesn't send email. Invited officers join automatically when they sign in with Google using that address.
+- **The human check is tied to the account.** The Turnstile token from the sign-in page is verified on the server after the Google redirect and recorded on the officer's profile. The agent requires it.
+- **Smart Intake pauses** if the prompt-injection check flags the pasted notes. The officer can remove instruction-like text and retry, or add accounts by hand.
+
+## Limitations
+
+- **Nothing is verified automatically.** Genera doesn't connect to Instagram, Venmo, Google, or any other service. Flags, "done" marks, and the report reflect what officers entered.
+- **AI answers can be wrong.** Every AI answer is labelled, and every change needs an officer's approval.
+- **Officers don't see each other's edits live.** Reload to see what another officer changed.
+- **The AI is limited by the free tier.** It's sized for a handful of questions per officer per day, and about one agent question per minute across the whole app.
+- **The secret check is a pattern match.** It catches common forms ("password: …", "PIN is …") but not everything. Officers still shouldn't paste secrets.
+- **Only clubs in the cloud can use the AI agent.** Demo mode is limited to this browser and uses built-in explanations.
+- **The report is meant for desktop or PDF.** Its tables scroll sideways on phones.
