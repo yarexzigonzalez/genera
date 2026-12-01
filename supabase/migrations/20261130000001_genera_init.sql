@@ -331,6 +331,11 @@ create policy "tasks: members all" on public.tasks
 
 grant usage on schema public to authenticated, service_role;
 
+-- Start from nothing, even if the project's default privileges hand out table access
+-- (e.g. the auto-grant setting is on, or the local CLI stack). Then grant only what's needed.
+revoke all on public.profiles, public.clubs, public.club_members, public.club_invites,
+  public.accounts, public.access_entries, public.tasks, public.ai_usage from anon, authenticated;
+
 grant select on public.profiles to authenticated;
 grant update (ai_opt_in_at, display_name) on public.profiles to authenticated; -- NOT human_verified_at
 grant select, delete on public.clubs to authenticated;

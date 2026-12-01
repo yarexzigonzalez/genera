@@ -65,3 +65,49 @@ export function matchesFlagFilter(flags: FlagKey[], filter: FlagFilter): boolean
 export function isFlagFilter(v: string | null): v is FlagFilter {
   return v != null && v in FLAG_FILTER_LABELS
 }
+
+/**
+ * Plain-language explanation of each flag: the rule that raised it, why it matters,
+ * and what to do. Shown without AI, given to the agent as facts, and used as the
+ * fallback whenever the AI is unavailable.
+ */
+export const FLAG_INFO: Record<FlagKey, { rule: string; why: string; fix: string[] }> = {
+  owner_unclear: {
+    rule: 'Ownership is marked "unclear", or nobody is listed as responsible.',
+    why: "If nobody knows who owns an account, nobody can pay for it, recover it, or hand it over when officers change.",
+    fix: [
+      'Ask outgoing officers who created the account and which email it signs in with.',
+      'Write the owner (a person or a role) on the account and set ownership to "Confirmed".',
+      'If it belongs to someone personally, plan to move it to a club email.',
+    ],
+  },
+  former_owner: {
+    rule: 'Ownership is marked "A former officer".',
+    why: 'A graduating or departed officer can become unreachable, lose the login, or delete the account, and the club would have no way back in.',
+    fix: [
+      'Ask the former officer to transfer ownership (or the admin role) to a current officer or a club email.',
+      'Log in as the new owner to check the transfer worked, then update the account.',
+    ],
+  },
+  incoming_unconfirmed: {
+    rule: 'Nobody has confirmed the incoming leader can log in.',
+    why: "Handover isn't finished until the new leader has actually signed in. Problems are much easier to fix while the old officers are still around.",
+    fix: ['Have the incoming leader sign in on their own device.', 'Mark the checklist task done with a note like "Logged in as new president on Nov 20".'],
+  },
+  recovery_outdated: {
+    rule: "The recovery email/phone belongs to a former officer, or nobody knows whose it is.",
+    why: "Password resets and security codes go to the recovery contact. If it's an old officer's phone or email, only they can get the club back in.",
+    fix: [
+      "Change the recovery email/phone to a current officer's or a shared club address.",
+      "Don't write the new contact in Genera. Just record that it was updated and by whom.",
+    ],
+  },
+  former_access: {
+    rule: "A former officer is on the access list and their removal hasn't been confirmed.",
+    why: 'Former officers who keep access can post, spend money, or change settings after they have left, even by accident.',
+    fix: [
+      'Decide whether they keep access. If not, set the decision to "Remove access".',
+      'Remove them in the service itself, then mark "Confirm … was removed" done with a note.',
+    ],
+  },
+}
