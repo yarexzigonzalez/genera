@@ -108,7 +108,7 @@ export default function AccountsPage() {
                   <dd>{accessCount(a.id)}</dd>
                 </dl>
                 <div className="mt-2">
-                  <FlagBadges flags={flags} />
+                  <FlagBadges flags={flags} accountId={a.id} />
                 </div>
               </li>
             ))}
@@ -138,7 +138,7 @@ export default function AccountsPage() {
                   <td className="px-4 py-3">{a.responsibleOwner || <span className="text-muted">Not set</span>}</td>
                   <td className="px-4 py-3">{accessCount(a.id)}</td>
                   <td className="px-4 py-3">
-                    <FlagBadges flags={flags} />
+                    <FlagBadges flags={flags} accountId={a.id} />
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button

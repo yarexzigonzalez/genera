@@ -31,7 +31,7 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
         <div className="flex flex-wrap items-center gap-2">
           {done ? <Badge tone="green">✓ Done</Badge> : <Badge tone={priorityTone[task.priority]}>{task.priority} priority</Badge>}
           <span className={`font-medium ${done ? 'text-muted' : ''}`}>{task.title}</span>
-          {task.source === 'manual' && <Badge tone="indigo">Added by you</Badge>}
+          {task.aiSuggested ? <Badge tone="indigo">Suggested by Genera</Badge> : task.source === 'manual' && <Badge tone="indigo">Added by you</Badge>}
         </div>
         {showAccount && account && (
           <Link to={`/accounts/${account.id}`} className="text-sm text-accent hover:underline">

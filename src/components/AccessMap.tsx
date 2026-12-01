@@ -41,6 +41,11 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
         {error && <p className="mt-1 text-sm text-danger">{error}</p>}
+        {entry.aiSuggested && (
+          <div className="mt-1">
+            <Badge tone="indigo">Suggested by Genera</Badge>
+          </div>
+        )}
         {stillHasAccess && (
           <div className="mt-1">
             <Badge tone="red">Former officer still has access</Badge>

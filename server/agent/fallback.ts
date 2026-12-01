@@ -1,5 +1,6 @@
 /** Non-AI answers, so the assistant never shows a dead box when the AI is unavailable. */
-import { FLAG_INFO, FLAG_LABELS, accountFlags, type FlagKey } from '../../src/lib/flags.js'
+import { accountFlags } from '../../src/lib/flags.js'
+export { explainWithoutAI } from '../../src/lib/agent/apply.js'
 import type { ClubData } from '../../src/types.js'
 
 export type FallbackReason = 'rate' | 'user' | 'global' | 'error' | 'guard'
@@ -10,17 +11,6 @@ export const FALLBACK_MESSAGES: Record<FallbackReason, string> = {
   global: "Genera's AI has reached today's limit for everyone. It resets tomorrow.",
   error: "Genera's AI couldn't answer right now.",
   guard: 'Smart Intake was paused because the notes look like they contain instructions aimed at the AI.',
-}
-
-export function explainWithoutAI(data: ClubData, accountId: string, flag: FlagKey): string {
-  const a = data.accounts.find((x) => x.id === accountId)
-  const info = FLAG_INFO[flag]
-  return [
-    `**${FLAG_LABELS[flag]}${a ? ` — ${a.serviceName}` : ''}**`,
-    `Why it matters: ${info.why}`,
-    'What to do:',
-    ...info.fix.map((f) => `- ${f}`),
-  ].join('\n')
 }
 
 export function askWithoutAI(data: ClubData): string {

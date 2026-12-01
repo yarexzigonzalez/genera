@@ -1,5 +1,7 @@
 import { Link, Outlet, Route, Routes } from 'react-router-dom'
 import AccountMenu from './components/AccountMenu'
+import AgentPanel, { AgentErrorBoundary, AskGeneraButton } from './components/agent/AgentPanel'
+import { AgentProvider } from './lib/agent/AgentProvider'
 import Layout from './components/Layout'
 import { Button, Card } from './components/ui'
 import { useAuth } from './lib/auth'
@@ -47,10 +49,16 @@ function WorkspaceGate() {
 function Shell() {
   const { isCloud, data } = useStore()
   return (
-    <Layout
-      headerRight={<AccountMenu />}
-      footerNote={isCloud ? `Saved to the cloud${data.clubName ? ` · ${data.clubName}` : ''}.` : 'Saved in this browser only. Export a backup from Data.'}
-    />
+    <AgentProvider>
+      <Layout
+        headerRight={<AccountMenu />}
+        floating={<AskGeneraButton />}
+        footerNote={isCloud ? `Saved to the cloud${data.clubName ? ` · ${data.clubName}` : ''}.` : 'Saved in this browser only. Export a backup from Data.'}
+      />
+      <AgentErrorBoundary>
+        <AgentPanel />
+      </AgentErrorBoundary>
+    </AgentProvider>
   )
 }
 

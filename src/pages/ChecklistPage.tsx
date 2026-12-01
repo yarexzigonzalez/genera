@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import TaskForm from '../components/TaskForm'
+import { useAgent } from '../lib/agent/AgentProvider'
 import TaskItem, { AssigneeOptions } from '../components/TaskItem'
 import { Button, Card, PageHeader, Select, inputClass } from '../components/ui'
 import { useStore } from '../lib/store'
@@ -23,6 +24,7 @@ export default function ChecklistPage() {
   const { data } = useStore()
   const [params, setParams] = useSearchParams()
   const [adding, setAdding] = useState(false)
+  const agent = useAgent()
 
   const status = (['todo', 'done'].includes(params.get('status') ?? '') ? params.get('status') : 'all') as 'all' | TaskStatus
   const priority = (['high', 'medium', 'low'].includes(params.get('priority') ?? '') ? params.get('priority') : 'all') as
@@ -49,9 +51,14 @@ export default function ChecklistPage() {
         title="Handover checklist"
         intro="Genera builds this list from your accounts and access map, and updates it as you make changes. A task only counts as done when someone confirms it and writes down how."
         actions={
+          <>
+          <Button onClick={agent.suggestTasks} title="Ask the Genera agent for tasks the checklist doesn't cover">
+            ✨ Suggest tasks
+          </Button>
           <Button variant="primary" data-guide="add-task" onClick={() => setAdding(true)}>
             + Add task
           </Button>
+          </>
         }
       />
 

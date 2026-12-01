@@ -4,7 +4,7 @@ import AccessMap from '../components/AccessMap'
 import AccountForm from '../components/AccountForm'
 import FlagBadges from '../components/FlagBadges'
 import TaskItem from '../components/TaskItem'
-import { Button, Card, PageHeader } from '../components/ui'
+import { Badge, Button, Card, PageHeader } from '../components/ui'
 import { accountFlags } from '../lib/flags'
 import { useStore } from '../lib/store'
 import { sortTasks } from '../lib/tasks'
@@ -66,7 +66,8 @@ export default function AccountDetailPage() {
           </>
         }
       />
-      <FlagBadges flags={flags} />
+      {account.aiSuggested && <Badge tone="indigo">Updated from a Genera suggestion</Badge>}
+      <FlagBadges flags={flags} accountId={account.id} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 space-y-6">
