@@ -3,7 +3,7 @@
 // enforces limits, then streams the agent's steps, proposals, and answer as NDJSON.
 import { loadClubData } from '../src/lib/cloud/supabaseData.js'
 import type { AgentEvent } from '../src/lib/agent/protocol.js'
-import { DAILY_LIMITS, MODELS } from '../server/agent/limits.js'
+import { GLOBAL_DAILY_LIMITS, MODELS, perUserDailyLimit } from '../server/agent/limits.js'
 import { groqClient } from '../server/agent/model.js'
 import { handleAgentRequest, parseAgentRequest } from '../server/agent/handle.js'
 import { env } from '../server/env.js'
@@ -44,17 +44,21 @@ export async function POST(request: Request): Promise<Response> {
           agentModel: groqClient({ apiKey, model: MODELS.agent, reasoningEffort: 'low' }),
           lightModel: groqClient({ apiKey, model: MODELS.light, reasoningEffort: 'low' }),
           guard: groqClient({ apiKey, model: MODELS.guard }),
-          // The service-role key is used ONLY for this counter, never for agent tools.
-          consumeQuota: async (bucket) => {
-            const limits = DAILY_LIMITS[bucket]
-            const { data: q, error } = await adminClient().rpc('consume_ai_quota', {
+          // The service-role key is used ONLY for these counters, never for agent tools.
+          checkQuota: async (bucket) => {
+            const { data: q, error } = await adminClient().rpc('check_ai_quota', {
               p_user: userId,
               p_bucket: bucket,
-              p_user_limit: limits.perUser,
-              p_global_limit: limits.global,
+              p_user_limit: perUserDailyLimit(),
+              p_global_runs: GLOBAL_DAILY_LIMITS[bucket].runs,
+              p_global_tokens: GLOBAL_DAILY_LIMITS[bucket].tokens,
             })
             if (error) throw new Error(error.message)
             return q as { allowed: boolean; reason?: 'user' | 'global' }
+          },
+          recordUsage: async (bucket, tokens) => {
+            const { error } = await adminClient().rpc('record_ai_usage', { p_user: userId, p_bucket: bucket, p_tokens: Math.round(tokens) })
+            if (error) console.error('Could not record AI usage:', error.message)
           },
         })
       } catch (e) {

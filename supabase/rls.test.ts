@@ -138,17 +138,33 @@ describe('Genera RLS', () => {
     expect(await as(B, `select user_id from public.profiles`)).toEqual([{ user_id: B.id }])
   })
 
-  it('keeps the AI quota counter server-only and enforces both caps', async () => {
-    await expect(as(B, `select public.consume_ai_quota($1, 'agent', 5, 5)`, [B.id])).rejects.toThrow(/permission denied/)
+  it('keeps the AI quota server-only, checks without counting, and enforces both caps', async () => {
+    await expect(as(B, `select public.check_ai_quota($1, 'agent', 5, 5, 1000)`, [B.id])).rejects.toThrow(/permission denied/)
+    await expect(as(B, `select public.record_ai_usage($1, 'agent', 10)`, [B.id])).rejects.toThrow(/permission denied/)
     await expect(as(B, 'select * from public.ai_usage')).rejects.toThrow(/permission denied/)
 
-    const quota = async (user: string, perUser: number, global: number) =>
-      (await as<{ q: { allowed: boolean; reason?: string } }>('service_role', `select public.consume_ai_quota($1, 'agent', $2, $3) as q`, [user, perUser, global]))[0].q
+    const check = async (user: string, bucket: string, perUser: number, runs: number, tokens: number) =>
+      (await as<{ q: { allowed: boolean; reason?: string } }>('service_role', `select public.check_ai_quota($1, $2, $3, $4, $5) as q`, [user, bucket, perUser, runs, tokens]))[0].q
+    const record = (user: string, bucket: string, tokens: number) =>
+      as('service_role', `select public.record_ai_usage($1, $2, $3)`, [user, bucket, tokens])
 
-    expect((await quota(A.id, 2, 3)).allowed).toBe(true)
-    expect((await quota(A.id, 2, 3)).allowed).toBe(true)
-    expect(await quota(A.id, 2, 3)).toMatchObject({ allowed: false, reason: 'user' })
-    expect((await quota(B.id, 2, 3)).allowed).toBe(true)
-    expect(await quota(C.id, 2, 3)).toMatchObject({ allowed: false, reason: 'global' })
+    // Checking alone never counts.
+    for (let i = 0; i < 5; i++) expect((await check(A.id, 'agent', 2, 10, 10_000)).allowed).toBe(true)
+
+    // The per-officer cap counts every bucket together.
+    await record(A.id, 'agent', 100)
+    await record(A.id, 'light', 100)
+    expect(await check(A.id, 'agent', 2, 10, 10_000)).toMatchObject({ allowed: false, reason: 'user' })
+    expect((await check(B.id, 'agent', 2, 10, 10_000)).allowed).toBe(true)
+
+    // App-wide caps: requests per bucket, and tokens per bucket.
+    expect(await check(B.id, 'agent', 50, 1, 10_000)).toMatchObject({ allowed: false, reason: 'global' })
+    await record(B.id, 'agent', 900)
+    expect(await check(C.id, 'agent', 50, 10, 1000)).toMatchObject({ allowed: false, reason: 'global' })
+    expect((await check(C.id, 'light', 50, 10, 1000)).allowed).toBe(true)
+
+    const rows = await as<{ runs: number; tokens: number }>('service_role', `select runs, tokens from public.ai_usage where user_id = $1 and bucket = 'agent'`, [B.id])
+    expect(rows).toEqual([{ runs: 1, tokens: 900 }])
   })
+
 })

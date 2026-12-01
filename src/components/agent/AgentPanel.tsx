@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { applyProposal, intakeChanges } from '../../lib/agent/apply'
 import { useAgent, type Turn } from '../../lib/agent/AgentProvider'
+import { parseMarkdown, type Span } from '../../lib/agent/markdown'
 import { LIMITS, type Proposal } from '../../lib/agent/protocol'
 import { looksLikeSecret, newId } from '../../lib/data'
 import { useStore } from '../../lib/store'
@@ -10,25 +11,30 @@ import { PRIORITY_LABELS } from '../../types'
 import Turnstile from '../Turnstile'
 import { Badge, Button, inputClass } from '../ui'
 
-/** Tiny, safe renderer for **bold** and "- " bullet lines (React escapes everything else). */
-function RichText({ text }: { text: string }) {
-  const inline = (s: string) => s.split(/(\*\*[^*]+\*\*)/g).map((part, i) => (part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>))
-  const blocks: ReactNode[] = []
-  let bullets: string[] = []
-  const flush = () => {
-    if (bullets.length) blocks.push(<ul key={blocks.length} className="list-disc space-y-1 pl-5">{bullets.map((b, i) => <li key={i}>{inline(b)}</li>)}</ul>)
-    bullets = []
-  }
-  for (const line of text.split('\n')) {
-    const m = line.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/)
-    if (m) bullets.push(m[1])
-    else {
-      flush()
-      if (line.trim()) blocks.push(<p key={blocks.length}>{inline(line)}</p>)
-    }
-  }
-  flush()
-  return <div className="space-y-2">{blocks}</div>
+/** Renders the model's markdown as clean text: short paragraphs, lists, bold. React escapes everything. */
+export function RichText({ text }: { text: string }) {
+  const spans = (list: Span[]) =>
+    list.map((s, i) => {
+      let node: ReactNode = s.text
+      if (s.code) node = <code className="rounded bg-ink/60 px-1 text-[0.92em]">{node}</code>
+      if (s.italic) node = <em>{node}</em>
+      if (s.bold) node = <strong className="font-semibold text-fg">{node}</strong>
+      return <Fragment key={i}>{node}</Fragment>
+    })
+  return (
+    <div className="space-y-2 leading-relaxed">
+      {parseMarkdown(text).map((b, i) => {
+        if (b.kind === 'heading') return <p key={i} className="pt-1 font-semibold text-fg">{spans(b.spans)}</p>
+        if (b.kind === 'p') return <p key={i}>{spans(b.spans)}</p>
+        const items = b.items.map((it, j) => <li key={j}>{spans(it)}</li>)
+        return b.kind === 'ol' ? (
+          <ol key={i} className="list-decimal space-y-1 pl-5">{items}</ol>
+        ) : (
+          <ul key={i} className="list-disc space-y-1 pl-5">{items}</ul>
+        )
+      })}
+    </div>
+  )
 }
 
 function ProposalCard({ turn, index }: { turn: Turn; index: number }) {

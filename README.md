@@ -78,12 +78,15 @@ The AI runs on [Groq](https://groq.com)'s free tier. AI is **opt-in**: the first
 | Smart Intake and "Explain this flag" | `openai/gpt-oss-20b` |
 | Prompt-injection pre-filter | `meta-llama/llama-prompt-guard-2-86m` |
 
-Groq's free tier allows about 8K tokens per minute per model, which is the real bottleneck. Genera stays inside it:
+Groq's free tier allows, per model, about 8K tokens per minute and 200K tokens (1K requests) per day. Genera stays inside it:
 - small summaries from tools instead of raw rows, and at most 4 steps per question
-- daily caps per officer and for the whole app (6/20 agent questions; 15/50 explains and intakes), stored in Supabase
+- **50 AI requests per officer per day** (questions, explains, and Smart Intake together). Change `PER_USER_DAILY_LIMIT` in `server/agent/limits.ts`, or set `GENERA_AI_DAILY_LIMIT_PER_USER` in Vercel.
+- an app-wide daily cap per model, set below Groq's free allowance (150K tokens; 150 agent questions or 400 explains and intakes)
 - size limits on input and output
 
-If a cap is reached or Groq returns a 429, the panel falls back to non-AI guidance from the rules engine, so it never shows a dead box. Limits are in `server/agent/limits.ts`.
+A request only counts once Groq has actually answered. If a cap is reached, or Groq returns a 429 or an error, the panel falls back to non-AI guidance from the rules engine. Those fallbacks don't use up anyone's daily allowance. Usage is stored in Supabase (`ai_usage`).
+
+Replies are rendered as clean text with short paragraphs and bullet lists. Markdown symbols, headings, and tables from the model are converted, never shown raw.
 
 ## Tech stack
 
@@ -137,12 +140,13 @@ Without any `.env.local`, Genera runs as the local-only demo: sign-in and the ag
 | `GROQ_API_KEY` | `/api/agent` only | **yes** |
 | `SUPABASE_SERVICE_ROLE_KEY` | `/api` only: the AI usage counter and recording a passed human check | **yes** |
 | `TURNSTILE_SECRET_KEY` | `/api/verify-human` only | **yes** |
+| `GENERA_AI_DAILY_LIMIT_PER_USER` | `/api/agent` (optional, default 50) | no |
 
 Secrets never start with `VITE_`, so Vite never puts them in the browser bundle. The service-role key is **never** used by agent tools. They query as the signed-in officer.
 
 ## Setting up the cloud features
 
-1. **Database.** In Supabase, open **SQL Editor → New query**, paste the whole of `supabase/migrations/20261130000001_genera_init.sql`, and click **Run**. Alternatively, with the Supabase CLI: `supabase link` then `supabase db push`.
+1. **Database.** In Supabase, open **SQL Editor → New query**, paste the whole of each file in `supabase/migrations/` in order (`20261130000001_genera_init.sql`, then `20261201000001_ai_quota_on_success.sql`), and click **Run** after each. Alternatively, with the Supabase CLI: `supabase link` then `supabase db push`.
 2. **Google sign-in.**
    - In Google Cloud, create an OAuth client of type **Web application**.
      - Authorized JavaScript origins: `https://genera-club.vercel.app` and `http://localhost:5173`.
@@ -152,7 +156,7 @@ Secrets never start with `VITE_`, so Vite never puts them in the browser bundle.
    - Set the Site URL to `https://genera-club.vercel.app`.
    - Add these redirect URLs: `https://genera-club.vercel.app/**`, `http://localhost:5173/**`, and `https://genera-club-*.vercel.app/**` (for preview deployments).
 4. **Turnstile.** In Cloudflare **Turnstile**, list every hostname the site runs on: `genera-club.vercel.app`, `localhost`, and any preview hostname you test on.
-5. **Vercel.** Add the six environment variables for Production and Preview, then redeploy.
+5. **Vercel.** Add the six required environment variables for Production and Preview, then redeploy.
 
 Free Supabase projects pause after about a week without activity. Open the app a day before a demo so it's awake.
 
@@ -205,7 +209,7 @@ AI answers vary from run to run, so we spot-check the real model's answers by ha
 - **Nothing is verified automatically.** Genera doesn't connect to Instagram, Venmo, Google, or any other service. Flags, "done" marks, and the report reflect what officers entered.
 - **AI answers can be wrong.** Every AI answer is labelled, and every change needs an officer's approval.
 - **Officers don't see each other's edits live.** Reload to see what another officer changed.
-- **The AI is limited by the free tier.** It's sized for a handful of questions per officer per day, and about one agent question per minute across the whole app.
+- **The AI is limited by the free tier.** Each officer gets up to 50 AI requests a day, but the whole app shares Groq's free allowance, and only about one agent question per minute fits Groq's per-minute token limit.
 - **The secret check is a pattern match.** It catches common forms ("password: …", "PIN is …") but not everything. Officers still shouldn't paste secrets.
 - **Only clubs in the cloud can use the AI agent.** Demo mode is limited to this browser and uses built-in explanations.
 - **The report is meant for desktop or PDF.** Its tables scroll sideways on phones.

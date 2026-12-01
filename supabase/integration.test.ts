@@ -94,12 +94,14 @@ describe.skipIf(!enabled)('Supabase integration', () => {
   it('keeps human verification and the AI quota server-only', async () => {
     const self = await b.db.from('profiles').update({ human_verified_at: new Date().toISOString() }).eq('user_id', b.id)
     expect(self.error?.message).toMatch(/permission denied/)
-    expect((await b.db.rpc('consume_ai_quota', { p_user: b.id, p_bucket: 'agent', p_user_limit: 5, p_global_limit: 5 })).error).not.toBeNull()
+    const args = { p_user: b.id, p_bucket: 'agent', p_user_limit: 1, p_global_runs: 100, p_global_tokens: 100_000 }
+    expect((await b.db.rpc('check_ai_quota', args)).error).not.toBeNull()
+    expect((await b.db.rpc('record_ai_usage', { p_user: b.id, p_bucket: 'agent', p_tokens: 1 })).error).not.toBeNull()
     const admin = createClient(URL_!, SERVICE!, opts)
-    const q = await admin.rpc('consume_ai_quota', { p_user: b.id, p_bucket: 'agent', p_user_limit: 1, p_global_limit: 100 })
-    expect(q.data).toMatchObject({ allowed: true })
-    const q2 = await admin.rpc('consume_ai_quota', { p_user: b.id, p_bucket: 'agent', p_user_limit: 1, p_global_limit: 100 })
-    expect(q2.data).toMatchObject({ allowed: false, reason: 'user' })
+    expect((await admin.rpc('check_ai_quota', args)).data).toMatchObject({ allowed: true })
+    expect((await admin.rpc('check_ai_quota', args)).data).toMatchObject({ allowed: true }) // checking doesn't count
+    expect((await admin.rpc('record_ai_usage', { p_user: b.id, p_bucket: 'agent', p_tokens: 500 })).error).toBeNull()
+    expect((await admin.rpc('check_ai_quota', args)).data).toMatchObject({ allowed: false, reason: 'user' })
   })
 
   it('verifies a human check through the real /api/verify-human handler', async () => {
