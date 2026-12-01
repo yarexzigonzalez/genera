@@ -1,8 +1,8 @@
-import { Component, Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Component, Fragment, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { applyProposal, intakeChanges } from '../../lib/agent/apply'
-import { useAgent, type Turn } from '../../lib/agent/AgentProvider'
+import { DOCKED_QUERY, useAgent, type Turn } from '../../lib/agent/AgentProvider'
 import { parseMarkdown, type Span } from '../../lib/agent/markdown'
 import { LIMITS, type Proposal } from '../../lib/agent/protocol'
 import { looksLikeSecret, newId } from '../../lib/data'
@@ -266,25 +266,73 @@ function Gate() {
 
 const QUICK = ['What should I fix first?', 'Which accounts depend on former officers?', 'How do I invite another officer?']
 
+/** True when the panel sits beside the page (desktop), false when it's a full-screen sheet. */
+function useDocked() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(DOCKED_QUERY)
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(DOCKED_QUERY).matches,
+    () => true,
+  )
+}
+
 export default function AgentPanel() {
   const agent = useAgent()
   const [text, setText] = useState('')
   const [intakeMode, setIntakeMode] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const docked = useDocked()
+  const { isOpen } = agent
+  // Keep the content until the closing slide finishes, then unmount it.
+  const [shown, setShown] = useState(isOpen)
   const ready = agent.access === 'ready'
   const secretWarning = looksLikeSecret(text)
 
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [agent.turns])
+    // Scroll only the panel, never the page behind it.
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' })
+  }, [agent.turns, shown])
+  useEffect(() => {
+    if (isOpen) {
+      setShown(true)
+      return
+    }
+    const t = setTimeout(() => setShown(false), 300)
+    return () => clearTimeout(t)
+  }, [isOpen])
+  useEffect(() => {
+    if (isOpen && shown) closeButton.current?.focus({ preventScroll: true })
+  }, [isOpen, shown])
+  // After closing, hand focus back to the button that opens the panel.
+  const wasOpen = useRef(isOpen)
+  useEffect(() => {
+    if (wasOpen.current && !isOpen) document.querySelector<HTMLElement>('[data-guide="ask-genera"]')?.focus({ preventScroll: true })
+    wasOpen.current = isOpen
+  }, [isOpen])
+  // As a full-screen sheet, the page behind can't scroll or take focus.
+  useEffect(() => {
+    if (!isOpen || docked) return
+    const shell = document.getElementById('app-shell')
+    shell?.setAttribute('inert', '')
+    document.body.style.overflow = 'hidden'
+    return () => {
+      shell?.removeAttribute('inert')
+      document.body.style.overflow = ''
+    }
+  }, [isOpen, docked])
   useEffect(() => {
     if (!agent.isOpen) return
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && agent.close()
+    const esc = (e: KeyboardEvent) => {
+      // Let an open pop-up handle Escape first.
+      if (e.key === 'Escape' && !document.querySelector('div[role="dialog"][aria-modal="true"]')) agent.close()
+    }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [agent])
-
-  if (!agent.isOpen) return null
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -297,10 +345,15 @@ export default function AgentPanel() {
 
   return (
     <aside
-      role="dialog"
+      role={docked ? 'complementary' : 'dialog'}
+      aria-modal={docked ? undefined : true}
       aria-label="Ask Genera"
-      className="no-print fixed inset-0 z-50 flex flex-col border-line bg-ink sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[440px] sm:border-l sm:shadow-2xl"
+      inert={!isOpen}
+      className={`no-print fixed inset-0 z-50 flex flex-col border-line bg-ink transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:left-auto lg:z-40 lg:w-[var(--panel-w)] lg:border-l ${
+        isOpen ? 'visible' : 'invisible translate-y-full lg:translate-x-full lg:translate-y-0'
+      }`}
     >
+      {shown && (<>
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold">✨ Ask Genera</span>
@@ -312,13 +365,20 @@ export default function AgentPanel() {
               Clear
             </Button>
           )}
-          <button type="button" onClick={agent.close} aria-label="Close Ask Genera" className="rounded-lg p-2 text-xl leading-none text-soft hover:bg-raised">
-            ×
+          <button
+            ref={closeButton}
+            type="button"
+            onClick={agent.close}
+            aria-label="Close Ask Genera"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-3 text-soft hover:bg-raised hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <span aria-hidden="true" className="text-xl leading-none">×</span>
+            <span className="lg:hidden">Close</span>
           </button>
         </div>
       </header>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4">
+      <div ref={scroller} className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4">
         {agent.turns.length === 0 && (
           <p className="text-soft">
             Genera looks up your club's accounts and checklist, explains what needs attention, and suggests changes for you to approve. It never marks tasks done or deletes anything.
@@ -328,7 +388,6 @@ export default function AgentPanel() {
           <TurnView key={t.id} turn={t} />
         ))}
         {!ready && <Gate />}
-        <div ref={end} />
       </div>
 
       {ready && (
@@ -379,6 +438,7 @@ export default function AgentPanel() {
           </div>
         </form>
       )}
+      </>)}
     </aside>
   )
 }
@@ -398,10 +458,13 @@ export function AskGeneraButton() {
 }
 
 /** Keeps a bug in the agent panel from taking down the rest of the page. */
-export class AgentErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class AgentErrorBoundary extends Component<{ children: ReactNode; onFail?: () => void }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFail?.() // give the docked space back to the page
   }
   render() {
     if (!this.state.failed) return this.props.children

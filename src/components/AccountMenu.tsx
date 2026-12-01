@@ -42,7 +42,7 @@ export default function AccountMenu() {
     <div className="relative" ref={ref}>
       <div className="flex items-center gap-2">
         {store.isCloud && store.status !== 'saved' && (
-          <span className={`hidden text-sm sm:inline ${store.status === 'error' ? 'text-danger' : 'text-muted'}`}>{STATUS_TEXT[store.status]}</span>
+          <span className={`hidden text-sm @min-[640px]:inline ${store.status === 'error' ? 'text-danger' : 'text-muted'}`}>{STATUS_TEXT[store.status]}</span>
         )}
         <button
           type="button"
@@ -52,7 +52,7 @@ export default function AccountMenu() {
           className="flex items-center gap-2 rounded-lg border border-line-strong px-2 py-1.5 text-sm text-soft hover:bg-raised"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand font-semibold text-accent">{initial}</span>
-          <span className="hidden max-w-40 truncate lg:inline">{label}</span>
+          <span className="hidden max-w-40 truncate @min-[1024px]:inline">{label}</span>
           <span aria-hidden="true">▾</span>
         </button>
       </div>

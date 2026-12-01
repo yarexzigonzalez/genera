@@ -6,11 +6,11 @@ import { useStore } from '../lib/store'
 import { Badge, Button, Select, inputClass, optionsFrom } from './ui'
 
 const small = `${inputClass} py-1`
-// One grid used for the header and every row. Below 640px rows stack as cards.
-const ROW_GRID = 'sm:grid sm:grid-cols-[minmax(10rem,2fr)_minmax(7.5rem,1fr)_5.5rem_minmax(10.5rem,1fr)_4.5rem] sm:items-start sm:gap-3'
+// One grid used for the header and every row. When there is less than 800px of room, rows stack as cards.
+const ROW_GRID = '@min-[800px]:grid @min-[800px]:grid-cols-[minmax(10rem,2fr)_minmax(7.5rem,1fr)_5.5rem_minmax(10.5rem,1fr)_4.5rem] @min-[800px]:items-start @min-[800px]:gap-3'
 /** Field label shown only on phones (the header row labels the columns on larger screens). */
 const MobileLabel = ({ children }: { children: string }) => (
-  <span className="mb-1 block text-sm font-medium text-muted sm:hidden">{children}</span>
+  <span className="mb-1 block text-sm font-medium text-muted @min-[800px]:hidden">{children}</span>
 )
 
 function AccessRow({ entry }: { entry: AccessEntry }) {
@@ -29,7 +29,7 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
   }
 
   return (
-    <li className={`space-y-3 px-3 py-3 sm:space-y-0 ${ROW_GRID}`}>
+    <li className={`space-y-3 px-3 py-3 @min-[800px]:space-y-0 ${ROW_GRID}`}>
       <div>
         <MobileLabel>Person or role</MobileLabel>
         <input
@@ -59,12 +59,12 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
           </p>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:contents">
+      <div className="grid grid-cols-2 gap-3 @min-[800px]:contents">
         <div>
           <MobileLabel>Officer</MobileLabel>
           <Select ariaLabel="Officer status" className={small} value={entry.officerStatus} onChange={(v) => save({ officerStatus: v })} options={optionsFrom(OFFICER_LABELS)} />
         </div>
-        <label className="flex items-center gap-2 sm:justify-center sm:pt-1.5">
+        <label className="flex items-center gap-2 @min-[800px]:justify-center @min-[800px]:pt-1.5">
           <input
             type="checkbox"
             aria-label="Access reviewed"
@@ -72,10 +72,10 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
             checked={entry.accessReviewed}
             onChange={(e) => save({ accessReviewed: e.target.checked })}
           />
-          <span className="text-sm sm:hidden">Reviewed</span>
+          <span className="text-sm @min-[800px]:hidden">Reviewed</span>
         </label>
       </div>
-      <div className="flex items-end gap-2 sm:contents">
+      <div className="flex items-end gap-2 @min-[800px]:contents">
         <div className="flex-1">
           <MobileLabel>Decision</MobileLabel>
           <Select ariaLabel="Decision" className={small} value={entry.decision} onChange={(v) => save({ decision: v })} options={optionsFrom(DECISION_LABELS)} />
@@ -110,7 +110,7 @@ function AddAccessForm({ accountId }: { accountId: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-wrap items-end gap-2 border-t border-line p-3">
-      <label className="min-w-0 flex-1 basis-full text-sm sm:basis-48">
+      <label className="min-w-0 flex-1 basis-full text-sm @min-[800px]:basis-48">
         <span className="mb-1 block text-soft">Add a person or role</span>
         <input className={inputClass} placeholder='e.g. "Maya Chen (Treasurer)"' value={personOrRole} onChange={(e) => setPerson(e.target.value)} />
       </label>

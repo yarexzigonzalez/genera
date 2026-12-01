@@ -26,6 +26,16 @@
   --color-ok: #a0c68e;
 }
 
+/* Width of the docked Ask Genera panel (desktop only). */
+:root {
+  --panel-w: 400px;
+}
+@media (min-width: 80rem) {
+  :root {
+    --panel-w: 440px;
+  }
+}
+
 @layer base {
   html {
     font-size: 106.25%; /* 17px on phones */

@@ -38,7 +38,7 @@ export default function SignInPage() {
   }
 
   return (
-    <Card className="mx-auto max-w-lg p-6 sm:p-8">
+    <Card className="mx-auto max-w-lg p-6 @min-[640px]:p-8">
       <h1 className="text-3xl font-bold tracking-tight">Sign in to Genera</h1>
       <p className="mt-2 text-soft">Signing in lets you:</p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-soft">

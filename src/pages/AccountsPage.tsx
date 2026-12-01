@@ -74,7 +74,7 @@ export default function AccountsPage() {
         )}
       </div>
 
-      <Card className="sm:overflow-x-auto">
+      <Card className="@min-[640px]:overflow-x-auto">
         {data.accounts.length === 0 ? (
           <div className="p-8 text-center text-soft">
             <p className="mb-3">No accounts yet.</p>
@@ -87,7 +87,7 @@ export default function AccountsPage() {
         ) : (
           <>
           {/* Phones: stacked cards */}
-          <ul className="divide-y divide-line sm:hidden">
+          <ul className="divide-y divide-line @min-[640px]:hidden">
             {rows.map(({ account: a, flags }) => (
               <li key={a.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -114,7 +114,7 @@ export default function AccountsPage() {
             ))}
           </ul>
           {/* Larger screens: table */}
-          <table className="hidden w-full text-sm sm:table">
+          <table className="hidden w-full text-sm @min-[640px]:table">
             <thead className="bg-raised text-left text-soft">
               <tr>
                 <th className="px-4 py-2 font-medium">Service</th>

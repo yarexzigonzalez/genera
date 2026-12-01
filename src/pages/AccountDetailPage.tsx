@@ -69,14 +69,14 @@ export default function AccountDetailPage() {
       {account.aiSuggested && <Badge tone="indigo">Updated from a Genera suggestion</Badge>}
       <FlagBadges flags={flags} accountId={account.id} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid items-start gap-6 @min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 space-y-6">
           <Card>
             <dl className="divide-y divide-line">
               {fields.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-3">
+                <div key={k} className="grid grid-cols-1 gap-1 px-4 py-3 @min-[640px]:grid-cols-3">
                   <dt className="text-sm font-medium text-soft">{k}</dt>
-                  <dd className="text-sm sm:col-span-2 whitespace-pre-wrap">{v}</dd>
+                  <dd className="text-sm @min-[640px]:col-span-2 whitespace-pre-wrap">{v}</dd>
                 </div>
               ))}
             </dl>

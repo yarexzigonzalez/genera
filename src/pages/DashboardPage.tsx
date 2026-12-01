@@ -79,7 +79,7 @@ export default function DashboardPage() {
         <StartHere />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 @min-[640px]:grid-cols-2 @min-[1280px]:grid-cols-4">
             <StatCard to="/accounts" label="Accounts inventoried" value={data.accounts.length} />
             <StatCard
               to="/accounts?flag=ownership"
@@ -101,7 +101,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="grid items-start gap-6 xl:grid-cols-2">
+          <div className="grid items-start gap-6 @min-[1280px]:grid-cols-2">
             <Card className="p-5">
             <div className="text-sm text-soft">Checklist progress</div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1">

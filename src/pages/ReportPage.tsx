@@ -49,7 +49,7 @@ export default function ReportPage() {
             wrote how they checked it. Genera did not log in to, test, or change any of these accounts. Genera never stores passwords
             or recovery codes.
           </p>
-          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 gap-3 @min-[640px]:grid-cols-4">
             {[
               ['Accounts', data.accounts.length],
               ['Accounts with gaps', gaps.length],
@@ -134,26 +134,28 @@ export default function ReportPage() {
           {done.length === 0 ? (
             <p className="text-soft">No tasks have been marked done yet.</p>
           ) : (
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr>
-                  <th className={th}>Date</th>
-                  <th className={th}>Task</th>
-                  <th className={th}>Checked by</th>
-                  <th className={th}>How it was confirmed</th>
-                </tr>
-              </thead>
-              <tbody>
-                {done.map((t) => (
-                  <tr key={t.id}>
-                    <td className={`${td} whitespace-nowrap`}>{t.completedDate || '—'}</td>
-                    <td className={td}>{t.title}</td>
-                    <td className={td}>{t.assignee || 'Not recorded'}</td>
-                    <td className={td}>{t.verificationNote}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    <th className={th}>Date</th>
+                    <th className={th}>Task</th>
+                    <th className={th}>Checked by</th>
+                    <th className={th}>How it was confirmed</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {done.map((t) => (
+                    <tr key={t.id}>
+                      <td className={`${td} whitespace-nowrap`}>{t.completedDate || '—'}</td>
+                      <td className={td}>{t.title}</td>
+                      <td className={td}>{t.assignee || 'Not recorded'}</td>
+                      <td className={td}>{t.verificationNote}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Section>
 
@@ -167,33 +169,35 @@ export default function ReportPage() {
               return (
                 <div key={c} className="mb-4">
                   <h3 className="mb-1 font-semibold">{c}</h3>
-                  <table className="w-full border-collapse text-sm">
-                    <thead>
-                      <tr>
-                        <th className={`${th} w-20`}>Priority</th>
-                        <th className={th}>Task</th>
-                        <th className={th}>Account</th>
-                        <th className={th}>Assigned to</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {list.map((t) => (
-                        <tr key={t.id}>
-                          <td className={`${td} capitalize`}>{t.priority}</td>
-                          <td className={td}>{t.title}</td>
-                          <td className={td}>{accountName(t.accountId) || '—'}</td>
-                          <td className={td}>{t.assignee || '—'}</td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-sm">
+                      <thead>
+                        <tr>
+                          <th className={`${th} w-20`}>Priority</th>
+                          <th className={th}>Task</th>
+                          <th className={th}>Account</th>
+                          <th className={th}>Assigned to</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {list.map((t) => (
+                          <tr key={t.id}>
+                            <td className={`${td} capitalize`}>{t.priority}</td>
+                            <td className={td}>{t.title}</td>
+                            <td className={td}>{accountName(t.accountId) || '—'}</td>
+                            <td className={td}>{t.assignee || '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )
             })
           )}
         </Section>
 
-        <section className="mt-10 grid grid-cols-1 gap-8 break-inside-avoid sm:grid-cols-2 print:grid-cols-2">
+        <section className="mt-10 grid grid-cols-1 gap-8 break-inside-avoid @min-[640px]:grid-cols-2 print:grid-cols-2">
           {['Outgoing officer', 'Incoming officer'].map((who) => (
             <div key={who}>
               <div className="h-10 border-b border-line-strong" />

@@ -26,7 +26,7 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
   }
 
   return (
-    <li className={`flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start ${done ? 'bg-raised/60' : ''}`}>
+    <li className={`flex flex-col gap-3 px-4 py-3 @min-[640px]:flex-row @min-[640px]:items-start ${done ? 'bg-raised/60' : ''}`}>
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {done ? <Badge tone="green">✓ Done</Badge> : <Badge tone={priorityTone[task.priority]}>{task.priority} priority</Badge>}
@@ -60,7 +60,7 @@ export default function TaskItem({ task, showAccount = true }: { task: Task; sho
         )}
         {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       </div>
-      <div className="flex flex-wrap gap-2 sm:justify-end">
+      <div className="flex flex-wrap gap-2 @min-[640px]:justify-end">
         {done ? (
           <Button variant="ghost" onClick={() => saveTask(reopenTask(task))}>
             Reopen

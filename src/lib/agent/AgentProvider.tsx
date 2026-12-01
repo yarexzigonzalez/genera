@@ -55,6 +55,9 @@ const AgentContext = createContext<Agent>({
   clear: noop,
 })
 
+/** At this width the panel docks beside the page; below it, it's a full-screen sheet. Matches Tailwind's `lg`. */
+export const DOCKED_QUERY = '(min-width: 64rem)'
+
 export const useAgent = () => useContext(AgentContext)
 
 export const SUGGEST_TASKS_PROMPT =
@@ -117,7 +120,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       const onEvent = (e: AgentEvent) => {
         if (e.type === 'navigate') {
           navigate(e.route)
-          if (window.innerWidth < 640) setOpen(false) // on phones, get the panel out of the way
+          if (!window.matchMedia(DOCKED_QUERY).matches) setOpen(false) // full-screen sheet: get out of the way
           if (e.highlight) setTimeout(() => highlight(e.highlight!), 450)
         }
         updateTurn(id, (t) => {
