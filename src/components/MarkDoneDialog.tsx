@@ -24,7 +24,7 @@ export default function MarkDoneDialog({ task, onClose }: { task: Task; onClose:
     <Modal title="Mark as done" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <p className="text-sm font-medium">{task.title}</p>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-soft">
           "Done" means a person checked it. Write down how you confirmed it so the next leader can trust this record.
         </p>
         <Field label="How did you confirm it? (required)" hint="No passwords or codes. Describe what you did, not the login details.">
@@ -45,7 +45,7 @@ export default function MarkDoneDialog({ task, onClose }: { task: Task; onClose:
             <input type="date" className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
         </div>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary">

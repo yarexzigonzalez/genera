@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import HelpButton from './HelpButton'
 
 const links = [
   { to: '/', label: 'Dashboard', end: true },
@@ -8,42 +10,83 @@ const links = [
   { to: '/data', label: 'Data' },
 ]
 
-export default function Layout() {
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `rounded-lg px-3 py-2 text-base font-medium ${isActive ? 'bg-brand text-accent' : 'text-soft hover:bg-raised hover:text-fg'}`
+
+export default function Layout({
+  headerRight,
+  floating,
+  footerNote,
+}: {
+  /** Account / workspace controls shown on the right of the header. */
+  headerRight?: ReactNode
+  /** Extra floating buttons (e.g. Ask Genera) stacked with the help button. */
+  floating?: ReactNode
+  footerNote?: ReactNode
+}) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+  useEffect(() => setMenuOpen(false), [location.pathname])
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="no-print bg-white border-b border-slate-200">
-        <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-          <NavLink to="/" className="flex items-center gap-2 font-bold text-lg text-indigo-700">
-            <img src="/favicon.svg" alt="" className="h-7 w-7" />
+    <div className="flex min-h-screen flex-col">
+      <header className="no-print sticky top-0 z-30 border-b border-line bg-ink/85 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
+          <NavLink to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-fg">
+            <img src="/favicon.svg" alt="" className="h-8 w-8" />
             Genera
           </NavLink>
-          <nav className="flex flex-wrap gap-1">
+          <nav aria-label="Main" className="hidden flex-1 gap-1 md:flex">
             {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-1.5 text-sm font-medium ${
-                    isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
-                  }`
-                }
-              >
+              <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
+            {headerRight}
+            <button
+              type="button"
+              className="rounded-lg p-2 text-soft hover:bg-raised md:hidden"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+          </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-menu" aria-label="Main" className="border-t border-line px-4 pb-4 pt-2 md:hidden">
+            <div className="flex flex-col gap-1">
+              {links.map((l) => (
+                <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
+                  {l.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6">
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 pb-28 sm:px-6">
         <Outlet />
       </main>
-      <footer className="no-print border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-3 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1 justify-between">
+
+      <footer className="no-print border-t border-line bg-ink/60">
+        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-4 pr-20 text-sm text-muted sm:px-6 sm:pr-20">
           <span>🔒 Genera never stores passwords or recovery codes.</span>
-          <span>Your data stays in this browser only. Use Data → Export to back it up.</span>
+          <span>{footerNote ?? 'Pass your club’s accounts to the next generation of leaders.'}</span>
         </div>
       </footer>
+
+      <div className="no-print fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3">
+        <HelpButton />
+        {floating}
+      </div>
     </div>
   )
 }

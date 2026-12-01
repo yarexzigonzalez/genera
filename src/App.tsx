@@ -22,7 +22,7 @@ export default function App() {
           element={
             <div>
               <h1 className="text-2xl font-bold">Page not found</h1>
-              <Link to="/" className="text-indigo-700 underline">Go to the dashboard</Link>
+              <Link to="/" className="text-accent underline">Go to the dashboard</Link>
             </div>
           }
         />

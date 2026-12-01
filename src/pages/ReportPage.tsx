@@ -9,7 +9,7 @@ import { DECISION_LABELS, INCOMING_LABELS, OWNERSHIP_LABELS, RECOVERY_LABELS, TA
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-2 border-b border-slate-300 pb-1 text-lg font-semibold">
+      <h2 className="mb-2 border-b border-line-strong pb-1 text-lg font-semibold">
         {n}. {title}
       </h2>
       {children}
@@ -17,8 +17,8 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   )
 }
 
-const th = 'border-b border-slate-300 px-2 py-1.5 text-left font-semibold'
-const td = 'border-b border-slate-200 px-2 py-1.5 align-top'
+const th = 'border-b border-line-strong px-2 py-1.5 text-left font-semibold'
+const td = 'border-b border-line px-2 py-1.5 align-top'
 
 export default function ReportPage() {
   const { data } = useStore()
@@ -33,18 +33,18 @@ export default function ReportPage() {
 
   return (
     <div className="mx-auto max-w-4xl text-sm">
-      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
-        <p className="text-slate-600">This page is formatted for printing. In the print window, choose "Save as PDF" to keep a copy.</p>
-        <Button variant="primary" onClick={() => window.print()}>
+      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
+        <p className="text-soft">This page is formatted for printing. In the print window, choose "Save as PDF" to keep a copy.</p>
+        <Button variant="primary" data-guide="print-report" onClick={() => window.print()}>
           Print / Save as PDF
         </Button>
       </div>
 
-      <article className="rounded-lg border border-slate-200 bg-white p-6 print:border-0 print:p-0">
+      <article className="rounded-lg border border-line bg-surface p-6 print:border-0 print:p-0">
         <header>
           <h1 className="text-2xl font-bold">{data.clubName || 'Club'} – Account handover report</h1>
-          <p className="text-slate-600">Generated {today()} with Genera</p>
-          <p className="mt-3 rounded-md border border-slate-300 bg-slate-50 p-3 text-xs text-slate-700">
+          <p className="text-soft">Generated {today()} with Genera</p>
+          <p className="mt-3 rounded-md border border-line-strong bg-raised p-3 text-sm text-soft">
             This report lists what club officers entered and confirmed in Genera. "Done" means a person marked the task complete and
             wrote how they checked it. Genera did not log in to, test, or change any of these accounts. Genera never stores passwords
             or recovery codes.
@@ -56,8 +56,8 @@ export default function ReportPage() {
               ['Tasks done', `${stats.done} of ${stats.total}`],
               ['High-priority open', stats.openHigh],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-md border border-slate-200 p-2">
-                <dt className="text-xs text-slate-500">{k}</dt>
+              <div key={k} className="rounded-md border border-line p-2">
+                <dt className="text-sm text-muted">{k}</dt>
                 <dd className="text-lg font-semibold">{v}</dd>
               </div>
             ))}
@@ -66,10 +66,10 @@ export default function ReportPage() {
 
         <Section n={1} title="Account inventory">
           {data.accounts.length === 0 ? (
-            <p className="text-slate-600">No accounts recorded.</p>
+            <p className="text-soft">No accounts recorded.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-xs">
+              <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr>
                     <th className={th}>Service</th>
@@ -85,8 +85,8 @@ export default function ReportPage() {
                     <tr key={a.id}>
                       <td className={td}>
                         <div className="font-medium">{a.serviceName}</div>
-                        <div className="text-slate-500">{a.category}</div>
-                        {a.purpose && <div className="text-slate-500">{a.purpose}</div>}
+                        <div className="text-muted">{a.category}</div>
+                        {a.purpose && <div className="text-muted">{a.purpose}</div>}
                       </td>
                       <td className={td}>{a.responsibleOwner || '—'}</td>
                       <td className={td}>{OWNERSHIP_LABELS[a.ownershipStatus]}</td>
@@ -99,7 +99,7 @@ export default function ReportPage() {
                             .map((e) => (
                               <li key={e.id}>
                                 {e.personOrRole}
-                                <span className="text-slate-500">
+                                <span className="text-muted">
                                   {' '}
                                   ({e.officerStatus === 'former' ? 'former' : 'current'}, {e.accessReviewed ? 'reviewed' : 'not reviewed'},{' '}
                                   {DECISION_LABELS[e.decision].toLowerCase()})
@@ -118,7 +118,7 @@ export default function ReportPage() {
 
         <Section n={2} title="Gaps still flagged">
           {gaps.length === 0 ? (
-            <p className="text-slate-600">No gaps are flagged based on the information entered.</p>
+            <p className="text-soft">No gaps are flagged based on the information entered.</p>
           ) : (
             <ul className="space-y-1">
               {gaps.map(({ a, flags }) => (
@@ -132,9 +132,9 @@ export default function ReportPage() {
 
         <Section n={3} title="Completed and verified tasks">
           {done.length === 0 ? (
-            <p className="text-slate-600">No tasks have been marked done yet.</p>
+            <p className="text-soft">No tasks have been marked done yet.</p>
           ) : (
-            <table className="w-full border-collapse text-xs">
+            <table className="w-full border-collapse text-sm">
               <thead>
                 <tr>
                   <th className={th}>Date</th>
@@ -159,7 +159,7 @@ export default function ReportPage() {
 
         <Section n={4} title="Remaining work">
           {remaining.length === 0 ? (
-            <p className="text-slate-600">No open tasks.</p>
+            <p className="text-soft">No open tasks.</p>
           ) : (
             TASK_CATEGORIES.map((c) => {
               const list = remaining.filter((t) => t.category === c)
@@ -167,7 +167,7 @@ export default function ReportPage() {
               return (
                 <div key={c} className="mb-4">
                   <h3 className="mb-1 font-semibold">{c}</h3>
-                  <table className="w-full border-collapse text-xs">
+                  <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr>
                         <th className={`${th} w-20`}>Priority</th>
@@ -196,8 +196,8 @@ export default function ReportPage() {
         <section className="mt-10 grid grid-cols-1 gap-8 break-inside-avoid sm:grid-cols-2 print:grid-cols-2">
           {['Outgoing officer', 'Incoming officer'].map((who) => (
             <div key={who}>
-              <div className="h-10 border-b border-slate-400" />
-              <div className="mt-1 text-xs text-slate-600">{who} – name, signature, date</div>
+              <div className="h-10 border-b border-line-strong" />
+              <div className="mt-1 text-sm text-soft">{who} – name, signature, date</div>
             </div>
           ))}
         </section>

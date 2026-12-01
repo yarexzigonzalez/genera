@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { Button, Card, Field, NoSecretsNote, PageHeader, inputClass } from '../components/ui'
+import { Button, Card, Field, PageHeader, inputClass } from '../components/ui'
 import { SECRET_WARNING, exportJson, looksLikeSecret, parseImport, today } from '../lib/data'
 import { useStore } from '../lib/store'
 
@@ -63,11 +63,10 @@ export default function DataPage() {
         intro="Genera saves everything in this browser only. Nothing is sent to a server. To share with another officer or move to another computer, export a file and import it there."
       />
       {message && (
-        <p role="status" className={`rounded-md px-3 py-2 text-sm ${message.tone === 'ok' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+        <p role="status" className={`rounded-md px-3 py-2 text-sm ${message.tone === 'ok' ? 'bg-ok/10 text-ok' : 'bg-danger/10 text-danger'}`}>
           {message.text}
         </p>
       )}
-      <NoSecretsNote />
 
       <Card className="p-5">
         <Field label="Club name" hint="Shown on the dashboard and the printed report.">
@@ -78,18 +77,18 @@ export default function DataPage() {
         </Field>
       </Card>
 
-      <Card className="divide-y divide-slate-100">
+      <Card className="divide-y divide-line">
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold">Export (back up)</h2>
-            <p className="text-sm text-slate-600">Download all accounts, access entries, and checklist progress as a JSON file.</p>
+            <p className="text-sm text-soft">Download all accounts, access entries, and checklist progress as a JSON file.</p>
           </div>
-          <Button onClick={exportData}>Export JSON</Button>
+          <Button data-guide="export" onClick={exportData}>Export JSON</Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold">Import</h2>
-            <p className="text-sm text-slate-600">Load a Genera JSON export. This replaces what's in this browser.</p>
+            <p className="text-sm text-soft">Load a Genera JSON export. This replaces what's in this browser.</p>
           </div>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={importData} />
           <Button onClick={() => fileRef.current?.click()}>Import JSON…</Button>
@@ -97,14 +96,14 @@ export default function DataPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="font-semibold">Load demo data</h2>
-            <p className="text-sm text-slate-600">Fill Genera with the fictional Westbrook Robotics Club to see how it works.</p>
+            <p className="text-sm text-soft">Fill Genera with the fictional Westbrook Robotics Club to see how it works.</p>
           </div>
           <Button onClick={demo}>Load demo data</Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <h2 className="font-semibold text-red-700">Reset all data</h2>
-            <p className="text-sm text-slate-600">Permanently delete everything Genera saved in this browser.</p>
+            <h2 className="font-semibold text-danger">Reset all data</h2>
+            <p className="text-sm text-soft">Permanently delete everything Genera saved in this browser.</p>
           </div>
           <Button variant="danger" onClick={reset}>
             Reset all data

@@ -56,7 +56,7 @@ export default function TaskForm({ initial, onClose }: { initial?: Task; onClose
         <Field label="Assigned to (optional)">
           <input className={inputClass} value={t.assignee} onChange={(e) => set('assignee', e.target.value)} />
         </Field>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary">

@@ -7,10 +7,10 @@ import { Badge, Button, Select, inputClass, optionsFrom } from './ui'
 
 const small = `${inputClass} py-1`
 // One grid used for the header and every row. Below 640px rows stack as cards.
-const ROW_GRID = 'sm:grid sm:grid-cols-[minmax(12rem,2fr)_minmax(7rem,1fr)_5rem_minmax(8rem,1fr)_4.5rem] sm:items-start sm:gap-3'
+const ROW_GRID = 'sm:grid sm:grid-cols-[minmax(10rem,2fr)_minmax(7.5rem,1fr)_5.5rem_minmax(10.5rem,1fr)_4.5rem] sm:items-start sm:gap-3'
 /** Field label shown only on phones (the header row labels the columns on larger screens). */
 const MobileLabel = ({ children }: { children: string }) => (
-  <span className="mb-1 block text-xs font-medium text-slate-500 sm:hidden">{children}</span>
+  <span className="mb-1 block text-sm font-medium text-muted sm:hidden">{children}</span>
 )
 
 function AccessRow({ entry }: { entry: AccessEntry }) {
@@ -40,14 +40,14 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
           onBlur={commitName}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
-        {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+        {error && <p className="mt-1 text-sm text-danger">{error}</p>}
         {stillHasAccess && (
           <div className="mt-1">
             <Badge tone="red">Former officer still has access</Badge>
           </div>
         )}
         {entry.officerStatus === 'former' && entry.decision === 'remove' && (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-sm text-muted">
             {stillHasAccess
               ? 'Marked for removal. Remove them in the service, then mark "Confirm … was removed" done on the checklist.'
               : 'Removal confirmed on the checklist.'}
@@ -63,7 +63,7 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
           <input
             type="checkbox"
             aria-label="Access reviewed"
-            className="h-4 w-4 accent-indigo-600"
+            className="h-4 w-4 accent-accent"
             checked={entry.accessReviewed}
             onChange={(e) => save({ accessReviewed: e.target.checked })}
           />
@@ -77,7 +77,7 @@ function AccessRow({ entry }: { entry: AccessEntry }) {
         </div>
         <Button
           variant="ghost"
-          className="text-red-700"
+          className="text-danger"
           onClick={() => window.confirm(`Remove ${entry.personOrRole} from this access list?`) && deleteAccess(entry.id)}
         >
           Delete
@@ -104,19 +104,19 @@ function AddAccessForm({ accountId }: { accountId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 border-t border-slate-100 p-3">
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 border-t border-line p-3">
       <label className="min-w-0 flex-1 basis-full text-sm sm:basis-48">
-        <span className="mb-1 block text-slate-600">Add a person or role</span>
+        <span className="mb-1 block text-soft">Add a person or role</span>
         <input className={inputClass} placeholder='e.g. "Maya Chen (Treasurer)"' value={personOrRole} onChange={(e) => setPerson(e.target.value)} />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block text-slate-600">Officer status</span>
+        <span className="mb-1 block text-soft">Officer status</span>
         <Select className={inputClass} value={officerStatus} onChange={setOfficer} options={optionsFrom(OFFICER_LABELS)} />
       </label>
       <Button type="submit" variant="primary">
         Add
       </Button>
-      {error && <p className="w-full text-sm text-red-700">{error}</p>}
+      {error && <p className="w-full text-sm text-danger">{error}</p>}
     </form>
   )
 }
@@ -127,17 +127,17 @@ export default function AccessMap({ accountId }: { accountId: string }) {
   return (
     <div>
       {entries.length === 0 ? (
-        <p className="p-4 text-sm text-slate-600">Nobody listed yet. Add everyone who can log in or manage this account, including former officers.</p>
+        <p className="p-4 text-sm text-soft">Nobody listed yet. Add everyone who can log in or manage this account, including former officers.</p>
       ) : (
         <>
-          <div className={`hidden bg-slate-50 px-3 py-2 text-sm font-medium text-slate-600 ${ROW_GRID}`} aria-hidden="true">
+          <div className={`hidden bg-raised px-3 py-2 text-sm font-medium text-soft ${ROW_GRID}`} aria-hidden="true">
             <span>Person or role</span>
             <span>Officer</span>
             <span className="text-center">Reviewed?</span>
             <span>Decision</span>
             <span />
           </div>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-line">
             {entries.map((e) => (
               <AccessRow key={e.id} entry={e} />
             ))}
