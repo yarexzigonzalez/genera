@@ -8,6 +8,7 @@ const links = [
   { to: '/checklist', label: 'Checklist' },
   { to: '/report', label: 'Report' },
   { to: '/data', label: 'Data' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>

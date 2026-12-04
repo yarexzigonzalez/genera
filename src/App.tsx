@@ -9,6 +9,7 @@ import { useStore } from './lib/store'
 import AccountDetailPage from './pages/AccountDetailPage'
 import AccountsPage from './pages/AccountsPage'
 import ChecklistPage from './pages/ChecklistPage'
+import ContactPage from './pages/ContactPage'
 import DashboardPage from './pages/DashboardPage'
 import DataPage from './pages/DataPage'
 import ReportPage from './pages/ReportPage'
@@ -77,6 +78,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="signin" element={<SignInPage />} />
+        <Route path="contact" element={<ContactPage />} />
         <Route element={<WorkspaceGate />}>
           <Route index element={<DashboardPage />} />
           <Route path="accounts" element={<AccountsPage />} />

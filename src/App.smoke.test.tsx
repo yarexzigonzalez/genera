@@ -18,7 +18,7 @@ function render(path: string, data: ClubData) {
   )
 }
 
-const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/signin', '/nope']
+const ROUTES = ['/', '/accounts', '/accounts?flag=ownership', '/accounts/instagram', '/checklist', '/checklist?status=todo&priority=high', '/data', '/report', '/signin', '/contact', '/nope']
 
 describe('pages render', () => {
   it.each(ROUTES)('%s with demo data', (path) => {
@@ -46,6 +46,15 @@ describe('pages render', () => {
       expect(html).toContain(text)
     }
     expect(html).toContain('Jordan transferred server ownership')
+  })
+
+  it('contact page shows the team email and names, but hides personal emails until revealed', () => {
+    const html = render('/contact', emptyData())
+    for (const text of ['genera2app@gmail.com', 'Yarexzi Gonzalez', 'Shreya Kannepalli', 'Sanjana Surisetty', 'Sanjana Undamati', 'AIC @ UW', 'Project Cycles Batch 04']) {
+      expect(html).toContain(text)
+    }
+    expect(html).not.toMatch(/yarexzig@|kannepalli@|surisetty@|undamati05@/)
+    expect(html).toContain('href="/contact"') // in the nav
   })
 
   it('never uses "you are secure" language', () => {
