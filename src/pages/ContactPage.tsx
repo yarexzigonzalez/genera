@@ -17,10 +17,10 @@ const REPO_URL = 'https://github.com/yarexzigonzalez/genera'
 
 /** Alphabetical by last name. Fill in `role` (e.g. 'Lead Developer') to show it under the name. */
 export const TEAM: Array<{ name: string; role?: string; email: string }> = [
-  { name: 'Yarexzi Gonzalez', role: '', email: 'bW9jLmxpYW1nQGdpenhlcmF5' },
-  { name: 'Shreya Kannepalli', role: '', email: 'bW9jLmxpYW1nQGlsbGFwZW5uYWsuYXllcmhz' },
-  { name: 'Sanjana Surisetty', role: '', email: 'bW9jLmxpYW1nQHl0dGVzaXJ1c2FuYWpuYXM=' },
-  { name: 'Sanjana Undamati', role: '', email: 'bW9jLmxpYW1nQDUwaXRhbWFkbnVhbmFqbmFz' },
+  { name: 'Yarexzi Gonzalez', role: 'Lead Developer', email: 'bW9jLmxpYW1nQGdpenhlcmF5' },
+  { name: 'Shreya Kannepalli', role: 'Design & UX', email: 'bW9jLmxpYW1nQGlsbGFwZW5uYWsuYXllcmhz' },
+  { name: 'Sanjana Surisetty', role: 'Product & Pitch', email: 'bW9jLmxpYW1nQHl0dGVzaXJ1c2FuYWpuYXM=' },
+  { name: 'Sanjana Undamati', role: 'Research & Survey Lead', email: 'bW9jLmxpYW1nQDUwaXRhbWFkbnVhbmFqbmFz' },
 ]
 
 const mailto = (email: string, subject?: string) => `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`
